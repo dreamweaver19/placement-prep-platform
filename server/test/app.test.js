@@ -23,6 +23,10 @@ async function request(method, path, body, expected = 200) {
   });
   const result = await response.json();
   assert.equal(response.status, expected, method + ' ' + path + ' returned ' + response.status);
+  if (expected === 429) {
+    assert.equal(Number(response.headers.get('retry-after')), result.retryAfter);
+    assert.match(response.headers.get('ratelimit'), /remaining=0/);
+  }
   return result;
 }
 
@@ -109,16 +113,22 @@ test('demo visitors have separate data, expiring records and read-only public ac
     assert.equal((await request('GET', '/auth/profile')).demo, true);
     const problem = await request('POST', '/dsa', { title: 'Private', topic: 'Graph', difficulty: 'Hard' });
     assert.ok(problem.expiresAt);
+    const scan = await request('POST', '/resume/analyze', { resumeText: 'Synthetic PDF', role: 'SDE' });
+    assert.equal(scan.expiresAt, first.user.expiresAt);
+    const saved = await request('POST', '/interview/save', { questions: [{ score: 9 }] });
+    assert.equal(saved.expiresAt, first.user.expiresAt);
     const questions = await request('GET', '/questions');
     await request('PUT', '/questions/' + questions[0]._id + '/upvote', {}, 403);
     await request('POST', '/questions', {}, 403);
     const sessions = await request('GET', '/interview/sessions');
-    assert.equal(sessions.length, 3);
-    assert.equal((await request('GET', '/interview/sessions/' + sessions[0]._id)).overallScore, 8);
-    assert.equal((await request('GET', '/resume/history')).length, 1);
+    assert.equal(sessions.length, 4);
+    assert.equal((await request('GET', '/interview/sessions/' + sessions[0]._id)).overallScore, 9);
+    assert.equal((await request('GET', '/resume/history')).length, 2);
     const second = await request('POST', '/auth/demo', {}, 201);
     token = second.token;
     assert.notEqual(first.user.id, second.user.id);
+    assert.equal((await request('GET', '/resume/history')).length, 1);
+    assert.equal((await request('GET', '/interview/sessions')).length, 3);
     assert.equal((await request('GET', '/dsa/stats')).total, 5);
     assert.equal((await request('GET', '/dsa')).some(item => item.title === 'Private'), false);
     for (const model of ['User', 'InterviewSession', 'ResumeAnalysis', 'Problem']) {
