@@ -6,6 +6,11 @@ const api = axios.create({
 });
 
 api.interceptors.request.use((config) => {
+  // Allow three 18s generation attempts, backoff and a free-host cold start.
+  if (config.method === 'post' && [
+    '/interview/generate', '/interview/evaluate', '/interview/save', '/resume/analyze',
+  ].includes(config.url)) config.timeout = 120000;
+
   const token = localStorage.getItem('token');
   if (token) config.headers.Authorization = `Bearer ${token}`;
   return config;

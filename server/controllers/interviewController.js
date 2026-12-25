@@ -76,7 +76,7 @@ exports.saveSession = async (req, res) => {
       Give 2-3 sentences of overall feedback and one key improvement tip.
       Return plain text only, no JSON.
     `;
-    const overallFeedback = await generateContent(feedbackPrompt);
+    const overallFeedback = await generateContent(feedbackPrompt, { json: false });
 
     const session = new InterviewSession({
       user: req.user.id,
