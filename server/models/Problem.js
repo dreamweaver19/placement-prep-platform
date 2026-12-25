@@ -12,6 +12,7 @@ const ProblemSchema = new mongoose.Schema({
   topic: { type: String, trim: true, required: true }, // Array, Tree, DP, Graph, etc.
   status: { type: String, enum: ['Todo', 'Attempted', 'Solved'], default: 'Todo' },
   notes: { type: String },
+  expiresAt: { type: Date, expires: 0 },
   createdAt: { type: Date, default: Date.now }
 });
 

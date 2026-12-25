@@ -17,6 +17,7 @@ const InterviewSessionSchema = new mongoose.Schema({
   questions: [QuestionResultSchema],
   overallScore: Number,
   overallFeedback: String,
+  expiresAt: { type: Date, expires: 0 },
   completedAt: { type: Date, default: Date.now }
 });
 

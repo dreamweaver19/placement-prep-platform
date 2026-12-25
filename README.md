@@ -4,16 +4,24 @@
 
 ## Try the demo
 
-1. Register with a test email and a password of at least eight characters. The free service can take a minute to wake up.
+1. Click **Try live demo** for a private, one-hour workspace with sample data, or register with a password of at least eight characters. The free service can take a minute to wake up.
 2. Add two coding problems, mark one solved and return to the dashboard to see progress.
 3. Filter the question bank by company and reveal an answer. The starter questions are practice examples.
-4. Try a mock interview with typed answers or speech in a supported browser. For a resume scan, paste a fictional profile and a target job description.
+4. Try a mock interview with typed answers or speech in a supported browser. For a resume scan, upload a text-based PDF (5 MB, 10 pages and 20,000 characters maximum) or paste fictional text. Review the extracted text before scanning. Scanned images require OCR outside the app.
 
 Gemini processes submitted resume text and interview answers. Use sample data and omit personal details. Scores are model estimates. The app stores practice records and analysis history in MongoDB.
 
 ## Architecture
 
 Express serves the Vite build and API on one origin. When the question bank is empty, startup imports 13 practice questions. Repeating the import preserves user contributions and votes. Gemini requests switch models on transient failures, with at most three attempts. Database writes run after generation.
+
+## Delivery and limits
+
+GitHub Actions runs the API integration suite against MongoDB 8 and builds the React client on pushes to main and deploy/render-free, and on pull requests. Render follows deploy/render-free with the checksPass trigger. Set MONGO_URI, JWT_SECRET and GEMINI_API_KEY on the server only.
+
+AI generation, evaluation, summary and scan routes share a 15-minute allowance of 12 requests per user, 30 per IP and 100 per service process. The API returns HTTP 429 with Retry-After when a limit is reached. A request may make up to three model attempts. Counters are in memory and reset on restart. Use a shared store before scaling horizontally.
+
+Each demo session has its own account and a one-hour token. MongoDB TTL indexes clean up its private data asynchronously. The shared question bank is read-only for demos. Demo creation is limited to eight sessions per IP every 15 minutes.
 
 ## Integration tests
 

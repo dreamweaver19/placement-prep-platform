@@ -3,6 +3,7 @@ const router = express.Router();
 const auth = require('../middleware/authMiddleware');
 const { register, login, getProfile, updateProfile } = require('../controllers/authController');
 
+router.post('/demo', require('../middleware/limits').demo, require('../controllers/demo'));
 router.post('/register', register);
 router.post('/login', login);
 router.get('/profile', auth, getProfile);

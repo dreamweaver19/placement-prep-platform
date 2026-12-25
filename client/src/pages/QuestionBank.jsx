@@ -1,5 +1,6 @@
 import { useEffect, useState, useRef } from 'react';
 import { ChevronDown, ChevronUp, FilterX, Plus, ThumbsUp } from 'lucide-react';
+import { useAuth } from '../context/AuthContext.jsx';
 import api from '../services/api';
 import { Badge } from '../components/ui/badge';
 import { Button } from '../components/ui/button';
@@ -34,6 +35,7 @@ const categoryVariant = {
 };
 
 export default function QuestionBank() {
+  const { user } = useAuth();
   const [questions, setQuestions] = useState([]);
   const [companies, setCompanies] = useState([]);
   const [filters, setFilters] = useState({ company: '', category: '', role: '', difficulty: '' });
@@ -119,10 +121,11 @@ export default function QuestionBank() {
             {questions.length} questions across {companies.length} companies.
           </p>
         </div>
+        {user.demo ? <span className="text-xs text-slate-600">Create an account to contribute or vote.</span> : (
         <Button type="button" onClick={() => setShowForm(!showForm)}>
           <Plus className="h-4 w-4" />
           {showForm ? 'Close form' : 'Contribute'}
-        </Button>
+        </Button>)}
       </section>
 
       {error && (
@@ -259,7 +262,7 @@ export default function QuestionBank() {
                     type="button"
                     variant="outline"
                     size="sm"
-                    disabled={question.voted}
+                    disabled={user.demo || question.voted}
                     aria-label={question.voted ? 'Upvoted' : 'Upvote question'}
                     onClick={() => handleUpvote(question._id)}
                     className="w-fit self-start"

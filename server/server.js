@@ -6,6 +6,7 @@ const connectDB = require('./config/db');
 dotenv.config();
 
 const app = express();
+if (process.env.RENDER === 'true') app.set('trust proxy', 1);
 if (process.env.NODE_ENV !== 'production') app.use(cors());
 app.use(express.json());
 

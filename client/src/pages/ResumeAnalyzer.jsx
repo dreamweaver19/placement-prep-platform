@@ -13,6 +13,27 @@ export default function ResumeAnalyzer() {
   const [role, setRole] = useState('Software Engineer');
   const [company, setCompany] = useState('');
   const [jobDescription, setJobDescription] = useState('');
+  const [reading, setReading] = useState(false);
+  const [pdfMessage, setPdfMessage] = useState('');
+  const importPdf = async event => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    event.target.value = '';
+    setReading(true);
+    setError('');
+    setPdfMessage('');
+    try {
+      const { extractResume } = await import('../lib/pdf');
+      const text = await extractResume(file);
+      setResumeText(text);
+      setPdfMessage('Imported ' + file.name + '. Review the text below before scanning.');
+    } catch (err) {
+      setError(err.message || 'Could not read PDF. Paste your text below.');
+    } finally {
+      setReading(false);
+    }
+  };
+
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [history, setHistory] = useState([]);
@@ -33,6 +54,7 @@ export default function ResumeAnalyzer() {
 
   const handleAnalyze = async (e) => {
     e.preventDefault();
+    if (reading || loading) return;
     if (!resumeText.trim() || !role.trim()) {
       toast.error('Resume text and target role are required');
       return;
@@ -103,7 +125,7 @@ export default function ResumeAnalyzer() {
         </div>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-[1.5fr_0.8fr]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.5fr_0.8fr]">
         <div className="space-y-6">
           {!currentAnalysis ? (
             <Card>
@@ -112,7 +134,7 @@ export default function ResumeAnalyzer() {
                   <FileText className="h-5 w-5" />
                 </div>
                 <CardTitle>New Resume Scan</CardTitle>
-                <CardDescription>Paste your current resume and specify your target role details.</CardDescription>
+                <CardDescription>Upload a text-based PDF or paste your resume, then specify your target role.</CardDescription>
               </CardHeader>
               <CardContent>
                 <form onSubmit={handleAnalyze} className="space-y-4">
@@ -151,9 +173,17 @@ export default function ResumeAnalyzer() {
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="resumeText">Paste Resume Text *</Label>
+                    <Label htmlFor="resumeFile">Upload PDF</Label>
+                    <input type="file" accept=".pdf,application/pdf" id="resumeFile"
+                      className="block w-full min-w-0 text-sm file:mr-3 file:rounded-md file:border-0 file:bg-slate-100 file:px-3 file:py-2 file:font-medium"
+                      disabled={reading || loading} onChange={importPdf} />
+                    <p className="text-xs leading-5 text-slate-600">Up to 5 MB and 10 pages. The PDF stays in your browser. Scanning sends the text and job details to Gemini.</p>
+                    <p role="status" className="break-all text-xs text-indigo-700">{reading ? 'Reading PDF…' : pdfMessage}</p>
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="resumeText">Resume Text *</Label>
                     <textarea
-                      id="resumeText"
+                      id="resumeText" maxLength={20000} disabled={reading}
                       value={resumeText}
                       onChange={(e) => setResumeText(e.target.value)}
                       placeholder="Copy and paste the entire text of your resume here..."
@@ -163,7 +193,7 @@ export default function ResumeAnalyzer() {
                     />
                   </div>
 
-                  <Button type="submit" disabled={loading} className="w-full sm:w-auto">
+                  <Button type="submit" disabled={loading || reading} className="w-full sm:w-auto">
                     <Sparkles className="h-4 w-4" />
                     {loading ? 'Analyzing with Gemini AI...' : 'Scan Resume'}
                   </Button>

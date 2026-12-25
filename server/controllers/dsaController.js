@@ -25,6 +25,7 @@ exports.addProblem = async (req, res) => {
     const { title, link, difficulty, topic, status, notes } = req.body;
     const problem = new Problem({
       user: req.user.id,
+      expiresAt: req.user.expiresAt,
       title, link, difficulty, topic, status, notes
     });
     await problem.save();

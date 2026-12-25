@@ -58,6 +58,7 @@ exports.analyzeResume = async (req, res) => {
 
     const analysis = new ResumeAnalysis({
       user: req.user.id,
+      expiresAt: req.user.expiresAt,
       role,
       company: company || '',
       atsScore: analysisData.atsScore ?? 50,

@@ -98,3 +98,50 @@ test('interview history, average and answer details', async () => {
   assert.equal((await request('GET', '/interview/sessions')).length, 1);
   assert.equal((await request('GET', '/interview/sessions/' + result._id)).questions.length, 2);
 });
+
+test('demo visitors have separate data, expiring records and read-only public access', async () => {
+  const member = token;
+  try {
+    const first = await request('POST', '/auth/demo', {}, 201);
+    token = first.token;
+    assert.equal(first.user.demo, true);
+    assert.equal(first.user.password, undefined);
+    assert.equal((await request('GET', '/auth/profile')).demo, true);
+    const problem = await request('POST', '/dsa', { title: 'Private', topic: 'Graph', difficulty: 'Hard' });
+    assert.ok(problem.expiresAt);
+    const questions = await request('GET', '/questions');
+    await request('PUT', '/questions/' + questions[0]._id + '/upvote', {}, 403);
+    await request('POST', '/questions', {}, 403);
+    const sessions = await request('GET', '/interview/sessions');
+    assert.equal(sessions.length, 3);
+    assert.equal((await request('GET', '/interview/sessions/' + sessions[0]._id)).overallScore, 8);
+    assert.equal((await request('GET', '/resume/history')).length, 1);
+    const second = await request('POST', '/auth/demo', {}, 201);
+    token = second.token;
+    assert.notEqual(first.user.id, second.user.id);
+    assert.equal((await request('GET', '/dsa/stats')).total, 5);
+    assert.equal((await request('GET', '/dsa')).some(item => item.title === 'Private'), false);
+    for (const model of ['User', 'InterviewSession', 'ResumeAnalysis', 'Problem']) {
+      const collection = mongoose.model(model);
+      const docs = await collection.find(model === 'User' ? { _id: first.user.id } : { user: first.user.id });
+      assert.ok(docs.length && docs.every(row => row.expiresAt.getTime() === Date.parse(first.user.expiresAt)));
+      await collection.init();
+      assert.ok((await collection.listIndexes()).some(i => i.key.expiresAt && i.expireAfterSeconds === 0));
+    }
+  } finally { token = member; }
+});
+
+test('AI endpoints share a limit while history remains accessible', async () => {
+  const member = token;
+  try {
+    token = (await request('POST', '/auth/demo', {}, 201)).token;
+    for (let i = 0; i < 12; i++) {
+      await request('POST', '/interview/evaluate', { question: 'Test', answer: 'Example', role: 'SDE' });
+    }
+    const denied = await request('POST', '/resume/analyze', { role: 'Dev', resumeText: 'Example' }, 429);
+    assert.ok(denied.retryAfter > 0);
+    await request('POST', '/interview/generate', {}, 429);
+    await request('POST', '/interview/save', {}, 429);
+    assert.equal((await request('GET', '/resume/history')).length, 1);
+  } finally { token = member; }
+});

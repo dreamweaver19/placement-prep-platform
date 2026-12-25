@@ -34,11 +34,11 @@ export default function AppShell({ children }) {
           <div className="flex items-center gap-2">
             <div className="hidden text-right sm:block">
               <p className="text-sm font-medium text-slate-900">{user?.name || 'Student'}</p>
-              <p className="text-xs text-slate-500">{user?.email}</p>
+              <p className="text-xs text-slate-500">{user?.demo ? 'Demo account' : user?.email}</p>
             </div>
             <Button type="button" variant="outline" size="sm" onClick={handleLogout}>
               <LogOut className="h-4 w-4" />
-              Logout
+              {user?.demo ? 'Exit demo' : 'Logout'}
             </Button>
           </div>
         </div>
@@ -60,7 +60,14 @@ export default function AppShell({ children }) {
           ))}
         </nav>
       </header>
-      <main className="mx-auto max-w-6xl px-4 py-6">{children}</main>
+      <main className="mx-auto max-w-6xl px-4 py-6">
+        {user?.demo && (
+          <div className="mb-4 rounded-lg border border-indigo-200 bg-indigo-50 px-4 py-3 text-sm text-indigo-950">
+            <strong>One-hour demo</strong> · You are exploring a private copy of sample data. Changes expire with this session. Use fictional information.
+          </div>
+        )}
+        {children}
+      </main>
     </div>
   );
 }

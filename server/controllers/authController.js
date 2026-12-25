@@ -7,6 +7,7 @@ const generateToken = (userId) =>
 
 const toSafeUser = (user) => ({
   id: user.id,
+  demo: Boolean(user.expiresAt),
   name: user.name,
   email: user.email,
   college: user.college,
@@ -45,7 +46,7 @@ exports.login = async (req, res) => {
   try {
     const user = await User.findOne({ email }) ||
       await User.findOne({ email }).collation({ locale: 'en', strength: 2 });
-    if (!user) return res.status(400).json({ msg: 'Invalid credentials' });
+    if (!user || user.expiresAt) return res.status(400).json({ msg: 'Invalid credentials' });
 
     const isMatch = await bcrypt.compare(password, user.password);
     if (!isMatch) return res.status(400).json({ msg: 'Invalid credentials' });

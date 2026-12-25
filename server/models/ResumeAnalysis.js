@@ -13,6 +13,7 @@ const ResumeAnalysisSchema = new mongoose.Schema({
     recommended: { type: String },
     reason: { type: String }
   }],
+  expiresAt: { type: Date, expires: 0 },
   createdAt: { type: Date, default: Date.now }
 });
 

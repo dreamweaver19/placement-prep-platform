@@ -8,6 +8,7 @@ const UserSchema = new mongoose.Schema({
   branch: { type: String },
   graduationYear: { type: Number },
   targetCompanies: [String],
+  expiresAt: { type: Date, expires: 0 },
   createdAt: { type: Date, default: Date.now }
 });
 

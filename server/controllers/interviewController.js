@@ -80,6 +80,7 @@ exports.saveSession = async (req, res) => {
 
     const session = new InterviewSession({
       user: req.user.id,
+      expiresAt: req.user.expiresAt,
       company,
       role,
       difficulty,

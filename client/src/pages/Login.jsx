@@ -8,11 +8,25 @@ import { Input, Label } from '../components/ui/form';
 import { getApiErrorMessage } from '../lib/errors';
 
 export default function Login() {
-  const { login } = useAuth();
+  const { login, startDemo } = useAuth();
   const navigate = useNavigate();
   const [form, setForm] = useState({ email: '', password: '' });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+
+  const [demoPending, setDemoPending] = useState(false);
+  const handleDemo = async () => {
+    setDemoPending(true);
+    setError('');
+    try {
+      await startDemo();
+      navigate('/dashboard');
+    } catch (err) {
+      setError(getApiErrorMessage(err, 'Could not open the demo. Please try again.'));
+    } finally {
+      setDemoPending(false);
+    }
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -75,10 +89,17 @@ export default function Login() {
                   required
                 />
               </div>
-              <Button type="submit" className="w-full" disabled={loading}>
+              <Button type="submit" className="w-full" disabled={loading || demoPending}>
                 {loading ? 'Signing in...' : 'Sign in'}
                 <ArrowRight className="h-4 w-4" />
               </Button>
+              <div className="space-y-2 border-t border-slate-200 pt-4 text-center">
+                <Button type="button" variant="outline" className="w-full" disabled={loading || demoPending} onClick={handleDemo}>
+                  {demoPending ? 'Preparing demo…' : 'Try live demo'}
+                  <ArrowRight className="h-4 w-4" />
+                </Button>
+                <p className="text-xs text-slate-500">No signup needed. Explore sample data for one hour.</p>
+              </div>
               <p className="text-center text-sm text-slate-500">
                 No account? <Link className="font-medium text-slate-950 hover:underline" to="/register">Create one</Link>
               </p>
