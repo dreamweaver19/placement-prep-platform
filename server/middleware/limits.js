@@ -14,6 +14,7 @@ function limit(count, keyGenerator) {
   });
 }
 
-// One shared allowance for all four AI actions. A demo cannot reset the IP limit.
+// One shared allowance for all AI actions. A demo cannot reset the IP limit.
 exports.ai = [limit(12, req => req.user.id), limit(30), limit(100, () => 'service')];
 exports.demo = limit(8);
+exports.sync = limit(15);

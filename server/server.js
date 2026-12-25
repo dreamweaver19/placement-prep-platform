@@ -10,6 +10,8 @@ if (process.env.RENDER === 'true') app.set('trust proxy', 1);
 if (process.env.NODE_ENV !== 'production') app.use(cors());
 app.use(express.json());
 
+app.use('/api/leetcode', require('./routes/leetcode'));
+app.use('/api/study', require('./routes/study'));
 app.use('/api/auth', require('./routes/auth'));
 app.use('/api/dsa', require('./routes/dsa'));
 app.use('/api/questions', require('./routes/questions')); 

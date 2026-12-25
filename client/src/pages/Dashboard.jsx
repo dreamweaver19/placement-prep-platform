@@ -233,10 +233,11 @@ export default function Dashboard() {
           </CardHeader>
           <CardContent className="space-y-5">
             <p className="max-w-2xl text-sm leading-6 text-slate-600">
-              Keep your placement profile, practice log, question bank, and mock interview feedback in one focused workspace. Use the AI Resume Analyzer to optimize your credentials.
+              Turn your practice history, interview scores and resume feedback into a personalized weekly study plan.
             </p>
             <div className="flex flex-wrap gap-2">
-              <Button type="button" onClick={() => navigate('/interview')}>
+              <Button type="button" onClick={() => navigate('/study')}>Plan my week</Button>
+              <Button type="button" variant="outline" onClick={() => navigate('/interview')}>
                 <Bot className="h-4 w-4" />
                 Start Mock Interview
               </Button>
@@ -389,7 +390,7 @@ export default function Dashboard() {
           <CardHeader className="pb-2">
             <CardTitle className="text-base flex items-center gap-2">
               <AlertTriangle className="h-4.5 w-4.5 text-amber-500" />
-              AI Focus Areas
+              Topics to revisit
             </CardTitle>
             <CardDescription>Topics requiring immediate reinforcement.</CardDescription>
           </CardHeader>
@@ -402,11 +403,11 @@ export default function Dashboard() {
                       <p className="font-semibold text-slate-800">{topic.name} Topic</p>
                       <p className="text-slate-500 mt-0.5">{topic.solved} of {topic.total} problems solved</p>
                     </div>
-                    <Badge variant="warning">{Math.round(topic.solveRate * 100)}% Match</Badge>
+                    <Badge variant="warning">{Math.round(topic.solveRate * 100)}% solved</Badge>
                   </div>
                 ))}
                 <p className="text-[11px] text-slate-500 leading-normal">
-                  * Analysis suggests practicing these DSA categories to raise matching scoring indicators.
+                  These topics have a solve rate below 70%.
                 </p>
               </div>
             ) : (

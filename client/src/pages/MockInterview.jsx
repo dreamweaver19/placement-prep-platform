@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Bot, CheckCircle2, History, RotateCcw, Send, Sparkles, Volume2, VolumeX, Mic, MicOff } from 'lucide-react';
+import { useSearchParams } from 'react-router-dom';
 import api from '../services/api';
 import { Badge } from '../components/ui/badge';
 import { Button } from '../components/ui/button';
@@ -18,7 +19,12 @@ const scoreVariant = (score) => {
 };
 
 function SetupStage({ sessions, onStart }) {
-  const [form, setForm] = useState({ company: 'TCS', role: 'SDE', difficulty: 'Medium' });
+  const [params] = useSearchParams();
+  const [form, setForm] = useState({
+    company: COMPANIES.find(name => name === params.get('company')) || 'TCS',
+    role: ROLES.find(name => name === params.get('role')) || 'SDE',
+    difficulty: 'Medium',
+  });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 

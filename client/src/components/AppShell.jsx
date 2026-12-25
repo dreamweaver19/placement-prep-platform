@@ -1,12 +1,13 @@
 import React from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
-import { BookOpenCheck, Bot, LayoutDashboard, LibraryBig, LogOut, UserRound, FileText } from 'lucide-react';
+import { CalendarDays, BookOpenCheck, Bot, LayoutDashboard, LibraryBig, LogOut, UserRound, FileText } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { Button } from './ui/button';
 import { cn } from '../lib/utils';
 
 const navItems = [
   { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+  { to: '/study', label: 'Study Plans', icon: CalendarDays },
   { to: '/dsa', label: 'DSA Tracker', icon: BookOpenCheck },
   { to: '/questions', label: 'Question Bank', icon: LibraryBig },
   { to: '/interview', label: 'Mock Interview', icon: Bot },

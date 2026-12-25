@@ -5,6 +5,7 @@ import { AuthProvider, useAuth } from './context/AuthContext.jsx';
 import AppShell from './components/AppShell.jsx';
 import Login from './pages/Login';
 import Register from './pages/Register';
+import Study from './pages/Study';
 import Dashboard from './pages/Dashboard';
 import Profile from './pages/Profile';
 import DSATracker from './pages/DSATracker';
@@ -42,6 +43,7 @@ export default function App() {
           <Route path="/register" element={<PublicRoute><Register /></PublicRoute>} />
           <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
           <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
+          <Route path="/study" element={<ProtectedRoute><Study /></ProtectedRoute>} />
           <Route path="/dsa" element={<ProtectedRoute><DSATracker /></ProtectedRoute>} />
           <Route path="/questions" element={<ProtectedRoute><QuestionBank /></ProtectedRoute>} />
           <Route path="/interview" element={<ProtectedRoute><MockInterview /></ProtectedRoute>} />

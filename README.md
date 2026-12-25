@@ -11,6 +11,12 @@
 
 Gemini processes submitted resume text and interview answers. Use sample data and omit personal details. Scores are model estimates. The app stores practice records and analysis history in MongoDB.
 
+## Plan your practice
+
+- Open **DSA Tracker** and enter a public LeetCode username. The server reads solved counts and the last ten publicly available accepted submissions. No password or session cookie is required. Totals stay separate from manual entries. Opening the tracker refreshes data older than six hours. Manual refresh uses a one-minute cache. Disconnect removes the saved profile. LeetCode can restrict access or change its public API.
+- Open **Study Plans** to choose TCS, Infosys, Wipro, Amazon, Microsoft, Google, Accenture or Cognizant. Each has four practice exercises, a question filter and a mock interview shortcut. Exercises are illustrative and do not claim to reflect official hiring criteria.
+- Choose a role and 30, 60, 90 or 120 minutes per day. Gemini builds a seven-day checklist using unfinished topics, recent interview scores, missing skills and optional LeetCode totals. Regenerating replaces the roadmap for that company. Completed practice exercises stay saved separately.
+
 ## Architecture
 
 Express serves the Vite build and API on one origin. When the question bank is empty, startup imports 13 practice questions. Repeating the import preserves user contributions and votes. Gemini requests switch models on transient failures, with at most three attempts. Database writes run after generation.
@@ -19,7 +25,7 @@ Express serves the Vite build and API on one origin. When the question bank is e
 
 GitHub Actions runs the API integration suite against MongoDB 8 and builds the React client on pushes to main and deploy/render-free, and on pull requests. Render follows deploy/render-free with the checksPass trigger. Set MONGO_URI, JWT_SECRET and GEMINI_API_KEY on the server only.
 
-AI generation, evaluation, summary and scan routes share a 15-minute allowance of 12 requests per user, 30 per IP and 100 per service process. The API returns HTTP 429 with Retry-After when a limit is reached. A request may make up to three model attempts. Counters are in memory and reset on restart. Use a shared store before scaling horizontally.
+Roadmap, interview and resume generation routes share a 15-minute allowance of 12 requests per user, 30 per IP and 100 per service process. The API returns HTTP 429 with Retry-After when a limit is reached. A request may make up to three model attempts. Counters are in memory and reset on restart. Use a shared store before scaling horizontally.
 
 Each demo session has its own account and a one-hour token. MongoDB TTL indexes clean up its private data asynchronously. The shared question bank is read-only for demos. Demo creation is limited to eight sessions per IP every 15 minutes.
 

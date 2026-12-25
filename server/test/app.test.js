@@ -152,6 +152,73 @@ test('AI endpoints share a limit while history remains accessible', async () => 
     assert.ok(denied.retryAfter > 0);
     await request('POST', '/interview/generate', {}, 429);
     await request('POST', '/interview/save', {}, 429);
+    await request('POST', '/study/generate', {}, 429);
     assert.equal((await request('GET', '/resume/history')).length, 1);
   } finally { token = member; }
+});
+
+test('LeetCode sync caches public counts, preserves them on failure and disconnects', async t => {
+  const source = require('../utils/leetcode');
+  const profile = { username: 'fixture', counts: { All: 24, Easy: 10, Medium: 12, Hard: 2 }, recent: [], syncedAt: new Date() };
+  const lookup = t.mock.method(source, 'readProfile', async name => {
+    if (name === 'missing') return null;
+    if (name === 'offline') throw new Error('offline');
+    return profile;
+  });
+  await request('POST', '/leetcode', { username: 'bad name' }, 400);
+  await request('POST', '/leetcode', { username: 'fixture' });
+  await request('POST', '/leetcode', { username: 'fixture' });
+  assert.equal(lookup.mock.callCount(), 1);
+  await request('POST', '/leetcode', { username: 'missing' }, 404);
+  await request('POST', '/leetcode', { username: 'offline' }, 503);
+  assert.deepEqual((await request('GET', '/leetcode')).counts, profile.counts);
+  await request('DELETE', '/leetcode');
+  assert.equal(await request('GET', '/leetcode'), null);
+});
+
+test('eight tracks link to practice questions and store progress independently', async () => {
+  const { tracks } = await request('GET', '/study');
+  assert.equal(Object.keys(tracks).length, 8);
+  for (const [company, tasks] of Object.entries(tracks)) {
+    assert.equal(tasks.length, 4);
+    assert.ok((await request('GET', '/questions?company=' + company)).length);
+  }
+  const item = { company: 'Amazon', index: 1, done: true };
+  await request('PUT', '/study/progress', item);
+  await request('PUT', '/study/progress', item);
+  assert.deepEqual((await request('GET', '/study')).practiceDone, ['Amazon-1']);
+  await request('PUT', '/study/progress', { ...item, done: false });
+  assert.deepEqual((await request('GET', '/study')).practiceDone, []);
+});
+
+test('personalized roadmaps use progress and survive failed regeneration', async t => {
+  const previous = token;
+  try {
+    token = (await request('POST', '/auth/demo', {}, 201)).token;
+    t.mock.method(require('../utils/leetcode'), 'readProfile', async () => ({
+      username: 'exampleUser', counts: { All: 31 }, syncedAt: new Date(), recent: [],
+    }));
+    await request('POST', '/leetcode', { username: 'exampleUser' });
+    const model = t.mock.method(ai, 'generateContent', async prompt => {
+      assert.match(prompt, /Graph/);
+      assert.match(prompt, /Docker/);
+      assert.match(prompt, /31/);
+      assert.match(prompt, /8,7,5/);
+      assert.doesNotMatch(prompt, /exampleUser|Alex Patel/);
+      return JSON.stringify({ days: Array.from({ length: 7 }, (_, i) => ({ title: 'Review ' + i, task: 'Solve two graph problems.' })) });
+    });
+    const input = { company: 'Amazon', role: 'SDE', minutes: 60 };
+    const plan = await request('POST', '/study/generate', input);
+    assert.equal(plan.days.length, 7);
+    const day = { company: 'Amazon', planId: plan.id, index: 0, done: true };
+    await request('PUT', '/study/progress', day);
+    await request('PUT', '/study/progress', { ...day, planId: 'outdated' }, 409);
+    model.mock.mockImplementation(async () => '{"days":[]}');
+    await request('POST', '/study/generate', input, 503);
+    const saved = await request('GET', '/study');
+    assert.equal(saved.plans.Amazon.days[0].done, true);
+    token = previous;
+    assert.deepEqual((await request('GET', '/study')).plans, {});
+    assert.equal(await request('GET', '/leetcode'), null);
+  } finally { token = previous; }
 });

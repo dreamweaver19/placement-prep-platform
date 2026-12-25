@@ -1,5 +1,6 @@
 import { useEffect, useState, useRef } from 'react';
 import { ExternalLink, FilterX, Pencil, Plus, Trash2 } from 'lucide-react';
+import LeetCode from '../components/LeetCode';
 import api from '../services/api';
 import { Badge } from '../components/ui/badge';
 import { Button } from '../components/ui/button';
@@ -152,6 +153,8 @@ export default function DSATracker() {
           {showForm ? 'Close form' : 'Add problem'}
         </Button>
       </section>
+
+      <LeetCode />
 
       <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {statCards.map((stat) => (

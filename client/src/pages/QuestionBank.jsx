@@ -1,6 +1,7 @@
 import { useEffect, useState, useRef } from 'react';
 import { ChevronDown, ChevronUp, FilterX, Plus, ThumbsUp } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
+import { useSearchParams } from 'react-router-dom';
 import api from '../services/api';
 import { Badge } from '../components/ui/badge';
 import { Button } from '../components/ui/button';
@@ -38,7 +39,8 @@ export default function QuestionBank() {
   const { user } = useAuth();
   const [questions, setQuestions] = useState([]);
   const [companies, setCompanies] = useState([]);
-  const [filters, setFilters] = useState({ company: '', category: '', role: '', difficulty: '' });
+  const [params] = useSearchParams();
+  const [filters, setFilters] = useState({ company: params.get('company') || '', category: '', role: '', difficulty: '' });
   const [showForm, setShowForm] = useState(false);
   const [expanded, setExpanded] = useState(null);
   const [loading, setLoading] = useState(false);
