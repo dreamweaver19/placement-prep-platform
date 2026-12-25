@@ -1,26 +1,35 @@
 # 🚀 AI-Powered Placement Prep Platform
 
-An intelligent, full-stack career preparation platform designed to help software engineering candidates ace their interviews. Built with the MERN stack and powered by the Google Gemini API, this platform offers real-time ATS resume scoring, voice-enabled mock interviews, and advanced DSA progress tracking.
+[Open the live demo](https://dreamweaver19-placement-prep.onrender.com/) | [Deployment branch](https://github.com/dreamweaver19/placement-prep-platform/tree/deploy/render-free)
 
-## ✨ Key Features
+## Try the demo
 
-- **🧠 AI Resume Analyzer:** Real-time ATS scoring, keyword gap analysis, and automated bullet-point optimization using the Google XYZ formula (powered by Gemini API).
-- **🎙️ Voice-Enabled Mock Interviews:** Bidirectional voice communication (STT/TTS) using the Web Speech API. Dynamically generates company and role-specific technical questions and provides AI feedback on your spoken answers.
-- **📊 Interactive Analytics Dashboard:** Custom SVG-based visualizations including glassmorphism donut charts for DSA progress and line graphs tracking historical mock interview performance.
-- **🔐 Secure Authentication:** JWT-based auth with encrypted passwords and protected API routes.
-- **💻 DSA Tracker:** Track your LeetCode/Data Structures progress, filter by difficulty, and visualize completion rates.
+1. Register with a test email and a password of at least eight characters. The free service can take a minute to wake up.
+2. Add two coding problems, mark one solved and return to the dashboard to see progress.
+3. Filter the question bank by company and reveal an answer. The starter questions are practice examples.
+4. Try a mock interview with typed answers or speech in a supported browser. For a resume scan, paste a fictional profile and a target job description.
+
+Gemini processes submitted resume text and interview answers. Use sample data and omit personal details. Scores are model estimates. The app stores practice records and analysis history in MongoDB.
+
+## Architecture
+
+Express serves the Vite build and API on one origin. When the question bank is empty, startup imports 13 practice questions. Repeating the import preserves user contributions and votes. Gemini requests switch models on transient failures, with at most three attempts. Database writes run after generation.
+
+## Integration tests
+
+Start MongoDB on localhost port 27017 and install server dependencies. Run `npm test --prefix server` from the repository root. The suite creates a uniquely named local database and removes it after testing. Model responses are simulated, so tests need no Gemini key.
 
 ## 🛠️ Tech Stack
 
 - **Frontend:** React.js, Tailwind CSS (Custom Glassmorphism UI), Context API, Web Speech API
 - **Backend:** Node.js, Express.js, RESTful APIs
 - **Database:** MongoDB (Mongoose ORM)
-- **AI Integration:** Google Gemini API (`gemini-flash-latest`)
+- **AI Integration:** Google Gemini API (`gemini-3.5-flash-lite and gemini-3.1-flash-lite`)
 
 ## 🚀 Getting Started
 
 ### Prerequisites
-- Node.js (v16 or higher)
+- Node.js 24
 - MongoDB Database (Local or MongoDB Atlas)
 - Google Gemini API Key
 

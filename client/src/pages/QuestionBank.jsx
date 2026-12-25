@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { ChevronDown, ChevronUp, FilterX, Plus, ThumbsUp } from 'lucide-react';
 import api from '../services/api';
 import { Badge } from '../components/ui/badge';
@@ -51,7 +51,9 @@ export default function QuestionBank() {
     fetchQuestions();
   }, [filters]);
 
+  const sequence = useRef(0);
   const fetchQuestions = async () => {
+    const request = ++sequence.current;
     setLoading(true);
     try {
       const params = {};
@@ -60,12 +62,13 @@ export default function QuestionBank() {
       if (filters.role) params.role = filters.role;
       if (filters.difficulty) params.difficulty = filters.difficulty;
       const res = await api.get('/questions', { params });
+      if (sequence.current !== request) return;
       setQuestions(res.data);
       setError('');
     } catch (err) {
       setError(getApiErrorMessage(err, 'Could not load questions'));
     } finally {
-      setLoading(false);
+      if (sequence.current === request) setLoading(false);
     }
   };
 
@@ -81,7 +84,7 @@ export default function QuestionBank() {
   const handleUpvote = async (id) => {
     try {
       const res = await api.put(`/questions/${id}/upvote`);
-      setQuestions(questions.map((question) => question._id === id ? res.data : question));
+      setQuestions(rows => rows.map(q => q._id === id ? res.data : q).sort((a, b) => b.upvotes - a.upvotes));
     } catch (err) {
       setError(getApiErrorMessage(err, 'Could not upvote question'));
     }
@@ -92,7 +95,7 @@ export default function QuestionBank() {
     setError('');
     try {
       const res = await api.post('/questions', form);
-      setQuestions([res.data, ...questions]);
+      clearFilters();
       if (!companies.includes(res.data.company)) {
         setCompanies([...companies, res.data.company].sort());
       }
@@ -256,6 +259,8 @@ export default function QuestionBank() {
                     type="button"
                     variant="outline"
                     size="sm"
+                    disabled={question.voted}
+                    aria-label={question.voted ? 'Upvoted' : 'Upvote question'}
                     onClick={() => handleUpvote(question._id)}
                     className="w-fit self-start"
                   >

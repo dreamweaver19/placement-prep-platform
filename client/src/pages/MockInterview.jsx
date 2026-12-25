@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Bot, CheckCircle2, History, RotateCcw, Send, Sparkles, Volume2, VolumeX, Mic, MicOff } from 'lucide-react';
 import api from '../services/api';
 import { Badge } from '../components/ui/badge';
@@ -29,7 +29,13 @@ function SetupStage({ sessions, onStart }) {
     setError('');
     try {
       const res = await api.post('/interview/generate', form);
-      onStart({ ...form, questions: res.data.questions || [] });
+      const questions = res.data.questions;
+      if (!Array.isArray(questions) || !questions.length ||
+          questions.some(item => typeof item?.question !== 'string' || !item.question.trim())) {
+        setError('No usable questions were returned. Please retry.');
+        return;
+      }
+      onStart({ ...form, questions });
     } catch (err) {
       setError(getApiErrorMessage(err, 'Failed to generate questions. Check the Gemini API key and backend server.'));
     } finally {
@@ -146,7 +152,7 @@ function InterviewStage({ setup, onComplete }) {
       };
 
       rec.onerror = (e) => {
-        console.error('Speech recognition error', e);
+        if (e.error !== 'aborted') setError('Voice input unavailable. Check microphone permissions or type your answer.');
         setIsListening(false);
       };
 
@@ -155,6 +161,10 @@ function InterviewStage({ setup, onComplete }) {
       };
 
       setRecognition(rec);
+      return () => {
+        rec.onresult = rec.onerror = rec.onend = null;
+        rec.abort();
+      };
     }
   }, []);
 
@@ -189,8 +199,14 @@ function InterviewStage({ setup, onComplete }) {
       recognition.stop();
       setIsListening(false);
     } else {
-      recognition.start();
-      setIsListening(true);
+      try {
+        setError('');
+        window.speechSynthesis?.cancel();
+        recognition.start();
+        setIsListening(true);
+      } catch {
+        setError('Could not start the microphone. Try again or type your answer.');
+      }
     }
   };
 
@@ -371,7 +387,10 @@ function ResultsStage({ setup, answers, onRestart, onSaved }) {
   const [error, setError] = useState('');
   const avgScore = Math.round(answers.reduce((sum, answer) => sum + answer.score, 0) / answers.length);
 
+  const started = useRef(false);
   useEffect(() => {
+    if (started.current) return;
+    started.current = true;
     const save = async () => {
       setSaving(true);
       setError('');

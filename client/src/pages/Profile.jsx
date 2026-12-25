@@ -8,7 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../co
 import { Input, Label, Select } from '../components/ui/form';
 
 export default function Profile() {
-  const { user } = useAuth();
+  const { user, updateUser } = useAuth();
   const navigate = useNavigate();
   const [form, setForm] = useState({
     name: user?.name || '',
@@ -28,7 +28,7 @@ export default function Profile() {
     setError('');
 
     try {
-      await api.put('/auth/profile', {
+      const { data } = await api.put('/auth/profile', {
         ...form,
         graduationYear: Number(form.graduationYear),
         targetCompanies: form.targetCompanies
@@ -36,6 +36,7 @@ export default function Profile() {
           .map((company) => company.trim())
           .filter(Boolean)
       });
+      updateUser(data);
       navigate('/dashboard');
     } catch (err) {
       setError(err.response?.data?.msg || 'Profile update failed');

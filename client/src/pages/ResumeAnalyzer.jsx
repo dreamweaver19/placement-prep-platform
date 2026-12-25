@@ -27,7 +27,7 @@ export default function ResumeAnalyzer() {
       const res = await api.get('/resume/history');
       setHistory(res.data);
     } catch (err) {
-      console.error('Error fetching history:', err);
+      setError(getApiErrorMessage(err, 'Could not load résumé history'));
     }
   };
 
@@ -346,11 +346,11 @@ export default function ResumeAnalyzer() {
               ) : (
                 <div className="divide-y divide-slate-100">
                   {history.map((item) => (
-                    <button
-                      key={item._id}
+                    <div key={item._id} className="flex items-center pr-2">
+                      <button
                       type="button"
                       onClick={() => setCurrentAnalysis(item)}
-                      className={`flex w-full items-center justify-between p-3.5 text-left transition-colors hover:bg-slate-50 ${currentAnalysis && currentAnalysis._id === item._id ? 'bg-slate-50 border-l-2 border-slate-900' : ''}`}
+                      className={`flex min-w-0 flex-1 items-center justify-between p-3.5 text-left transition-colors hover:bg-slate-50 ${currentAnalysis && currentAnalysis._id === item._id ? 'bg-slate-50 border-l-2 border-slate-900' : ''}`}
                     >
                       <div className="min-w-0 pr-3">
                         <p className="truncate text-xs font-semibold text-slate-900">{item.role}</p>
@@ -362,6 +362,8 @@ export default function ResumeAnalyzer() {
                         <span className={`rounded px-1.5 py-0.5 text-xs font-bold ${getScoreColor(item.atsScore)}`}>
                           {item.atsScore}%
                         </span>
+                      </div>
+                      </button>
                         <button
                           type="button"
                           onClick={(e) => handleDeleteHistory(item._id, e)}
@@ -370,8 +372,7 @@ export default function ResumeAnalyzer() {
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                         </button>
-                      </div>
-                    </button>
+                    </div>
                   ))}
                 </div>
               )}

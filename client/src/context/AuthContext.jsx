@@ -12,7 +12,7 @@ export const AuthProvider = ({ children }) => {
     if (token) {
       api.get('/auth/profile')
         .then((res) => setUser(res.data))
-        .catch(() => localStorage.removeItem('token'))
+        .catch(() => setUser(null))
         .finally(() => setLoading(false));
     } else {
       setLoading(false);
@@ -37,7 +37,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout }}>
+    <AuthContext.Provider value={{ user, updateUser: setUser, loading, login, register, logout }}>
       {children}
     </AuthContext.Provider>
   );

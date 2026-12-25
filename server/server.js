@@ -25,12 +25,17 @@ if (process.env.NODE_ENV === 'production') {
   app.get('/{*path}', (req, res) => res.sendFile(path.join(dist, 'index.html')));
 }
 
-const PORT = process.env.PORT || 5000;
-connectDB()
-  .then(() => {
-    app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
-  })
-  .catch((err) => {
-    console.error(err.message);
-    process.exit(1);
-  });
+module.exports = app;
+
+if (require.main === module) {
+  const PORT = process.env.PORT || 5000;
+  connectDB()
+    .then(async () => {
+      if (!await require('./models/Question').exists({})) await require('./seed')();
+      app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+    })
+    .catch((err) => {
+      console.error(err.message);
+      process.exit(1);
+    });
+}

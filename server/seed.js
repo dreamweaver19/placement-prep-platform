@@ -1,8 +1,3 @@
-const mongoose = require('mongoose');
-const dotenv = require('dotenv');
-dotenv.config();
-
-const connectDB = require('./config/db');
 const Question = require('./models/Question');
 
 const questions = [
@@ -21,19 +16,22 @@ const questions = [
   { company: 'Cognizant', role: 'SDE', category: 'HR', difficulty: 'Easy', question: 'Why do you want to join our company?', answer: 'Research the company and align your answer with their values, projects, and growth opportunities.' },
 ];
 
-const seed = async () => {
-  try {
-    await connectDB();
-    await Question.deleteMany({});
-    await Question.insertMany(questions);
-    console.log('Seeded', questions.length, 'questions');
-    process.exit(0);
-  } catch (err) {
-    console.error(err.message);
-    process.exit(1);
-  } finally {
-    await mongoose.disconnect();
-  }
-};
+// Stable IDs make retries safe and keep votes and community questions intact.
+async function seedQuestions() {
+  await Question.bulkWrite(questions.map((item, index) => ({
+    updateOne: {
+      filter: { _id: (index + 1).toString(16).padStart(24, '0') },
+      update: { $setOnInsert: item },
+      upsert: true,
+    },
+  })));
+}
 
-seed();
+module.exports = seedQuestions;
+
+if (require.main === module) {
+  require('dotenv').config();
+  require('./config/db')().then(seedQuestions)
+    .catch(err => { console.error(err.message); process.exitCode = 1; })
+    .finally(() => require('mongoose').disconnect());
+}

@@ -60,8 +60,8 @@ export default function Register() {
                 <Input id="email" type="email" value={form.email} onChange={set('email')} required />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="password">Password</Label>
-                <Input id="password" type="password" value={form.password} onChange={set('password')} required />
+                <Label htmlFor="password">Password (at least 8 characters)</Label>
+                <Input id="password" minLength={8} type="password" value={form.password} onChange={set('password')} required />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="college">College</Label>

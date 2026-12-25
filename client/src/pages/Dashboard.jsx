@@ -15,15 +15,16 @@ export default function Dashboard() {
   const [dsaStats, setDsaStats] = useState(null);
   const [interviewSessions, setInterviewSessions] = useState([]);
   const [latestResume, setLatestResume] = useState(null);
+  const [partial, setPartial] = useState(false);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const fetchData = async () => {
       try {
         const [dsaRes, interviewRes, resumeRes] = await Promise.all([
-          api.get('/dsa/stats').catch(() => ({ data: null })),
-          api.get('/interview/sessions').catch(() => ({ data: [] })),
-          api.get('/resume/history').catch(() => ({ data: [] }))
+          api.get('/dsa/stats').catch(() => { setPartial(true); return { data: null }; }),
+          api.get('/interview/sessions').catch(() => { setPartial(true); return { data: [] }; }),
+          api.get('/resume/history').catch(() => { setPartial(true); return { data: [] }; })
         ]);
 
         setDsaStats(dsaRes.data);
@@ -98,7 +99,7 @@ export default function Dashboard() {
     return segments.map(seg => {
       const percentage = seg.value / total;
       const strokeLength = percentage * circumference;
-      const strokeOffset = circumference - strokeLength + accumulatedOffset;
+      const strokeOffset = accumulatedOffset;
       accumulatedOffset -= strokeLength;
 
       return {
@@ -216,14 +217,14 @@ export default function Dashboard() {
   if (loading) {
     return (
       <div className="flex min-h-[60vh] items-center justify-center text-sm font-medium text-slate-500">
-        Loading analytics profiles...
+        Loading your dashboard...
       </div>
     );
   }
 
   return (
     <div className="space-y-6">
-      {/* HEADER SECTION */}
+      {partial && <p role="alert" className="text-amber-800">Some activity could not be loaded. <button className="underline" onClick={() => window.location.reload()}>Retry</button></p>}
       <section className="grid gap-4 lg:grid-cols-[1.5fr_1fr]">
         <Card>
           <CardHeader>
@@ -327,9 +328,9 @@ export default function Dashboard() {
                       <circle
                         key={idx}
                         strokeWidth="10"
-                        strokeDasharray={`${seg.circumference}`}
+                        strokeDasharray={`${seg.strokeLength} ${seg.circumference - seg.strokeLength}`}
                         strokeDashoffset={`${seg.strokeOffset}`}
-                        strokeLinecap="round"
+                        strokeLinecap="butt"
                         stroke={seg.color}
                         fill="transparent"
                         r="35"

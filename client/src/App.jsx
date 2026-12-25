@@ -1,4 +1,5 @@
 import React from 'react';
+import { Toaster } from 'react-hot-toast';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext.jsx';
 import AppShell from './components/AppShell.jsx';
@@ -25,13 +26,20 @@ const ProtectedRoute = ({ children }) => {
   return user ? <AppShell>{children}</AppShell> : <Navigate to="/login" replace />;
 };
 
+function PublicRoute({ children }) {
+  const { user, loading } = useAuth();
+  if (loading) return <p role="status">Loading workspace...</p>;
+  return user ? <Navigate to="/dashboard" replace /> : children;
+}
+
 export default function App() {
   return (
     <AuthProvider>
+      <Toaster position="top-right" />
       <BrowserRouter>
         <Routes>
-          <Route path="/login" element={<Login />} />
-          <Route path="/register" element={<Register />} />
+          <Route path="/login" element={<PublicRoute><Login /></PublicRoute>} />
+          <Route path="/register" element={<PublicRoute><Register /></PublicRoute>} />
           <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
           <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
           <Route path="/dsa" element={<ProtectedRoute><DSATracker /></ProtectedRoute>} />

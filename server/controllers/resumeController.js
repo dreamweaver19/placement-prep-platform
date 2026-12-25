@@ -60,7 +60,7 @@ exports.analyzeResume = async (req, res) => {
       user: req.user.id,
       role,
       company: company || '',
-      atsScore: analysisData.atsScore || 50,
+      atsScore: analysisData.atsScore ?? 50,
       skillsMatched: analysisData.skillsMatched || [],
       skillsMissing: analysisData.skillsMissing || [],
       feedback: analysisData.feedback || 'No feedback provided.',

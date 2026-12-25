@@ -12,6 +12,9 @@ exports.getProblems = async (req, res) => {
     const problems = await Problem.find(filter).sort({ createdAt: -1 });
     res.json(problems);
   } catch (err) {
+    if (err.name === 'ValidationError' || err.name === 'CastError') {
+      return res.status(400).json({ msg: 'Check the problem details and use an HTTP or HTTPS link.' });
+    }
     res.status(500).json({ msg: 'Server error' });
   }
 };
@@ -27,6 +30,9 @@ exports.addProblem = async (req, res) => {
     await problem.save();
     res.json(problem);
   } catch (err) {
+    if (err.name === 'ValidationError' || err.name === 'CastError') {
+      return res.status(400).json({ msg: 'Check the problem details and use an HTTP or HTTPS link.' });
+    }
     res.status(500).json({ msg: 'Server error' });
   }
 };
@@ -36,12 +42,16 @@ exports.updateProblem = async (req, res) => {
   try {
     const problem = await Problem.findOneAndUpdate(
       { _id: req.params.id, user: req.user.id },
-      req.body,
-      { new: true }
+      { $set: Object.fromEntries(['title', 'link', 'difficulty', 'topic', 'status', 'notes']
+        .filter(key => Object.hasOwn(req.body, key)).map(key => [key, req.body[key]])) },
+      { returnDocument: 'after', runValidators: true }
     );
     if (!problem) return res.status(404).json({ msg: 'Problem not found' });
     res.json(problem);
   } catch (err) {
+    if (err.name === 'ValidationError' || err.name === 'CastError') {
+      return res.status(400).json({ msg: 'Check the problem details and use an HTTP or HTTPS link.' });
+    }
     res.status(500).json({ msg: 'Server error' });
   }
 };
@@ -56,6 +66,9 @@ exports.deleteProblem = async (req, res) => {
     if (!problem) return res.status(404).json({ msg: 'Problem not found' });
     res.json({ msg: 'Deleted' });
   } catch (err) {
+    if (err.name === 'ValidationError' || err.name === 'CastError') {
+      return res.status(400).json({ msg: 'Check the problem details and use an HTTP or HTTPS link.' });
+    }
     res.status(500).json({ msg: 'Server error' });
   }
 };
@@ -70,7 +83,7 @@ exports.getStats = async (req, res) => {
     const todo = problems.filter(p => p.status === 'Todo').length;
 
     // Group by topic
-    const byTopic = {};
+    const byTopic = Object.create(null);
     problems.forEach(p => {
       if (!byTopic[p.topic]) byTopic[p.topic] = { total: 0, solved: 0 };
       byTopic[p.topic].total++;
@@ -79,6 +92,9 @@ exports.getStats = async (req, res) => {
 
     res.json({ total, solved, attempted, todo, byTopic });
   } catch (err) {
+    if (err.name === 'ValidationError' || err.name === 'CastError') {
+      return res.status(400).json({ msg: 'Check the problem details and use an HTTP or HTTPS link.' });
+    }
     res.status(500).json({ msg: 'Server error' });
   }
 };

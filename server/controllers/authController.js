@@ -16,9 +16,14 @@ const toSafeUser = (user) => ({
 });
 
 exports.register = async (req, res) => {
-  const { name, email, password, college, branch, graduationYear } = req.body;
+  const { name, password, college, branch, graduationYear } = req.body;
+  const email = typeof req.body.email === 'string' ? req.body.email.trim().toLowerCase() : '';
+  if (typeof name !== 'string' || !name.trim() || !/^\S+@\S+\.\S+$/.test(email) ||
+      typeof password !== 'string' || password.length < 8 || Buffer.byteLength(password) > 72) {
+    return res.status(400).json({ msg: 'Enter a name, valid email and password of at least 8 characters (max 72 bytes).' });
+  }
   try {
-    let user = await User.findOne({ email });
+    let user = await User.findOne({ email }).collation({ locale: 'en', strength: 2 });
     if (user) return res.status(400).json({ msg: 'User already exists' });
 
     const salt = await bcrypt.genSalt(10);
@@ -34,9 +39,12 @@ exports.register = async (req, res) => {
 };
 
 exports.login = async (req, res) => {
-  const { email, password } = req.body;
+  const { password } = req.body;
+  const email = typeof req.body.email === 'string' ? req.body.email.trim() : '';
+  if (!email || typeof password !== 'string') return res.status(400).json({ msg: 'Invalid credentials' });
   try {
-    const user = await User.findOne({ email });
+    const user = await User.findOne({ email }) ||
+      await User.findOne({ email }).collation({ locale: 'en', strength: 2 });
     if (!user) return res.status(400).json({ msg: 'Invalid credentials' });
 
     const isMatch = await bcrypt.compare(password, user.password);
@@ -51,7 +59,8 @@ exports.login = async (req, res) => {
 exports.getProfile = async (req, res) => {
   try {
     const user = await User.findById(req.user.id).select('-password');
-    res.json(user);
+    if (!user) return res.status(404).json({ msg: 'User not found' });
+    res.json(toSafeUser(user));
   } catch (err) {
     res.status(500).json({ msg: 'Server error' });
   }
@@ -59,13 +68,17 @@ exports.getProfile = async (req, res) => {
 
 exports.updateProfile = async (req, res) => {
   const { name, college, branch, graduationYear, targetCompanies } = req.body;
+  if (name !== undefined && (typeof name !== 'string' || !name.trim())) {
+    return res.status(400).json({ msg: 'Enter your full name.' });
+  }
   try {
     const user = await User.findByIdAndUpdate(
       req.user.id,
       { name, college, branch, graduationYear, targetCompanies },
-      { new: true }
+      { returnDocument: 'after' }
     ).select('-password');
-    res.json(user);
+    if (!user) return res.status(404).json({ msg: 'User not found' });
+    res.json(toSafeUser(user));
   } catch (err) {
     res.status(500).json({ msg: 'Server error' });
   }

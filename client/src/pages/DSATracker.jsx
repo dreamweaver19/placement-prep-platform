@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { ExternalLink, FilterX, Pencil, Plus, Trash2 } from 'lucide-react';
 import api from '../services/api';
 import { Badge } from '../components/ui/badge';
@@ -34,18 +34,24 @@ export default function DSATracker() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
+  const sequence = useRef(0);
+  const activeFilters = useRef(filters);
   useEffect(() => {
+    activeFilters.current = filters;
     fetchProblems();
-    fetchStats();
   }, [filters]);
+  useEffect(() => { fetchStats(); }, []);
 
   const fetchProblems = async () => {
+    const request = ++sequence.current;
+    const filters = activeFilters.current;
     try {
       const params = {};
       if (filters.status) params.status = filters.status;
       if (filters.difficulty) params.difficulty = filters.difficulty;
       if (filters.topic) params.topic = filters.topic;
       const res = await api.get('/dsa', { params });
+      if (sequence.current !== request) return;
       setProblems(res.data);
       setError('');
     } catch (err) {
@@ -68,16 +74,14 @@ export default function DSATracker() {
     setError('');
     try {
       if (editId) {
-        const res = await api.put(`/dsa/${editId}`, form);
-        setProblems(problems.map((p) => p._id === editId ? res.data : p));
+        await api.put(`/dsa/${editId}`, form);
       } else {
-        const res = await api.post('/dsa', form);
-        setProblems([res.data, ...problems]);
+        await api.post('/dsa', form);
       }
       setForm(emptyForm);
       setShowForm(false);
       setEditId(null);
-      await fetchStats();
+      await Promise.all([fetchProblems(), fetchStats()]);
     } catch (err) {
       setError(err.response?.data?.msg || 'Error saving problem');
     } finally {
@@ -89,8 +93,8 @@ export default function DSATracker() {
     if (!window.confirm('Delete this problem?')) return;
     try {
       await api.delete(`/dsa/${id}`);
-      setProblems(problems.filter((p) => p._id !== id));
-      await fetchStats();
+      if (editId === id) { setShowForm(false); setEditId(null); }
+      await Promise.all([fetchProblems(), fetchStats()]);
     } catch (err) {
       setError(err.response?.data?.msg || 'Error deleting problem');
     }
@@ -111,9 +115,8 @@ export default function DSATracker() {
 
   const handleStatusChange = async (problem, newStatus) => {
     try {
-      const res = await api.put(`/dsa/${problem._id}`, { ...problem, status: newStatus });
-      setProblems(problems.map((p) => p._id === problem._id ? res.data : p));
-      await fetchStats();
+      await api.put(`/dsa/${problem._id}`, { status: newStatus });
+      await Promise.all([fetchProblems(), fetchStats()]);
     } catch (err) {
       setError(err.response?.data?.msg || 'Error updating problem');
     }
@@ -176,7 +179,7 @@ export default function DSATracker() {
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="link">Problem link</Label>
-                  <Input id="link" value={form.link} onChange={set('link')} placeholder="https://leetcode.com/..." />
+                  <Input id="link" type="url" value={form.link} onChange={set('link')} placeholder="https://leetcode.com/..." />
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="topic">Topic</Label>
