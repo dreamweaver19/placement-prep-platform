@@ -495,7 +495,7 @@ export default function MockInterview() {
         </div>
         <div className="flex items-center gap-2 text-sm text-slate-500">
           <History className="h-4 w-4" />
-          {sessions.length} saved sessions
+          {sessions.length} saved {sessions.length === 1 ? 'session' : 'sessions'}
         </div>
       </section>
 

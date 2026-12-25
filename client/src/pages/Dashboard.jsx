@@ -121,7 +121,7 @@ export default function Dashboard() {
         <div className="flex h-44 flex-col items-center justify-center rounded-lg border border-dashed border-slate-200 bg-slate-50 text-center p-4">
           <Bot className="h-8 w-8 text-slate-400 mb-2" />
           <p className="text-sm font-medium text-slate-900">No session metrics yet</p>
-          <p className="text-xs text-slate-500 mt-1 max-w-xs">Complete an AI mock interview to generate performance telemetry.</p>
+          <p className="text-xs text-slate-500 mt-1 max-w-xs">Complete a mock interview to see your scores here.</p>
         </div>
       );
     }
@@ -141,7 +141,7 @@ export default function Dashboard() {
 
     const points = sortedSessions.map((session, idx) => {
       const score = session.overallScore || 0; // 0 to 10
-      const x = paddingX + idx * stepX;
+      const x = pointsCount === 1 ? chartWidth / 2 : paddingX + idx * stepX;
       // Map 0-10 score to Y-axis (top is 10, bottom is 0)
       const y = chartHeight - paddingY - (score / 10) * (chartHeight - paddingY * 2);
       return { x, y, score, date: new Date(session.completedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }), company: session.company };
@@ -165,7 +165,7 @@ export default function Dashboard() {
 
     return (
       <div className="w-full overflow-x-auto">
-        <svg className="mx-auto" width={chartWidth} height={chartHeight} viewBox={`0 0 ${chartWidth} ${chartHeight}`}>
+        <svg className="mx-auto h-auto w-full max-w-[320px]" width={chartWidth} height={chartHeight} viewBox={`0 0 ${chartWidth} ${chartHeight}`}>
           <defs>
             <linearGradient id="chartGradient" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stopColor="#6366f1" stopOpacity="0.3" />
@@ -225,7 +225,7 @@ export default function Dashboard() {
   return (
     <div className="space-y-6">
       {partial && <p role="alert" className="text-amber-800">Some activity could not be loaded. <button className="underline" onClick={() => window.location.reload()}>Retry</button></p>}
-      <section className="grid gap-4 lg:grid-cols-[1.5fr_1fr]">
+      <section className="grid grid-cols-1 gap-4 lg:grid-cols-[1.5fr_1fr]">
         <Card>
           <CardHeader>
             <CardDescription>Welcome back</CardDescription>
@@ -299,9 +299,9 @@ export default function Dashboard() {
       </section>
 
       {/* ANALYTICS SECTION */}
-      <section className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <section className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
         {/* DSA Donut Progress */}
-        <Card className="flex flex-col">
+        <Card className="flex min-w-0 flex-col">
           <CardHeader className="pb-2">
             <CardTitle className="text-base flex items-center gap-2">
               <Target className="h-4.5 w-4.5 text-emerald-500" />
@@ -311,7 +311,7 @@ export default function Dashboard() {
           </CardHeader>
           <CardContent className="flex-1 flex flex-col justify-center">
             {dsaStats && dsaStats.total > 0 ? (
-              <div className="flex items-center justify-around py-2">
+              <div className="flex flex-wrap items-center justify-around gap-2 py-2">
                 {/* SVG Donut */}
                 <div className="relative h-24 w-24">
                   <svg className="h-full w-full" viewBox="0 0 100 100">
@@ -371,7 +371,7 @@ export default function Dashboard() {
         </Card>
 
         {/* Mock Interview Progress */}
-        <Card className="flex flex-col">
+        <Card className="flex min-w-0 flex-col">
           <CardHeader className="pb-2">
             <CardTitle className="text-base flex items-center gap-2">
               <TrendingUp className="h-4.5 w-4.5 text-indigo-500" />
@@ -385,7 +385,7 @@ export default function Dashboard() {
         </Card>
 
         {/* Actionable Weakness Detection / Focus Card */}
-        <Card className="flex flex-col">
+        <Card className="flex min-w-0 flex-col">
           <CardHeader className="pb-2">
             <CardTitle className="text-base flex items-center gap-2">
               <AlertTriangle className="h-4.5 w-4.5 text-amber-500" />
@@ -424,7 +424,7 @@ export default function Dashboard() {
       </section>
 
       {/* CORE TOOLS SECTION */}
-      <section className="grid gap-4 md:grid-cols-3">
+      <section className="grid grid-cols-1 gap-4 md:grid-cols-3">
         {tools.map(({ title, body, icon: Icon, action }) => (
           <button key={title} type="button" onClick={action} className="text-left">
             <Card className="h-full transition-colors hover:border-slate-300 hover:bg-slate-50">
