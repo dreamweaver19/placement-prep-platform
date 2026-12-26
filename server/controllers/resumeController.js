@@ -1,15 +1,10 @@
-const { generateContent } = require('../utils/gemini');
+const gemini = require('../utils/gemini');
 const ResumeAnalysis = require('../models/ResumeAnalysis');
-
-const parseJsonResponse = (raw) => {
-  const cleaned = raw.replace(/```json|```/g, '').trim();
-  return JSON.parse(cleaned);
-};
 
 exports.analyzeResume = async (req, res) => {
   const { resumeText, role, company, jobDescription } = req.body;
 
-  if (!resumeText || !role) {
+  if (typeof resumeText !== 'string' || !resumeText.trim() || typeof role !== 'string' || !role.trim()) {
     return res.status(400).json({ msg: 'Please provide resume text and target role' });
   }
 
@@ -31,7 +26,7 @@ exports.analyzeResume = async (req, res) => {
         "bulletPointRewrites": [
           {
             "original": "<an original weak bullet point or project/experience description from the resume>",
-            "recommended": "<an optimized version of that bullet point using the Google XYZ formula: 'Accomplished [X] as measured by [Y], by doing [Z]'>",
+            "recommended": "<a concise action and outcome, using only facts and numbers already in the resume>",
             "reason": "<why this recommendation is better>"
           }
         ]
@@ -40,20 +35,10 @@ exports.analyzeResume = async (req, res) => {
       Return ONLY the valid JSON object, with no markdown code blocks (e.g. do not wrap in \`\`\`json) and no other text.
     `;
 
-    const raw = await generateContent(prompt);
-    let analysisData;
-    try {
-      analysisData = parseJsonResponse(raw);
-    } catch (parseErr) {
-      // Fallback in case Gemini returns markdown block even after prompt instruction
-      console.warn("JSON parsing failed, trying simple match extraction", parseErr);
-      // Let's retry cleaning
-      const match = raw.match(/\{[\s\S]*\}/);
-      if (match) {
-        analysisData = JSON.parse(match[0]);
-      } else {
-        throw parseErr;
-      }
+    const analysisData = JSON.parse(await gemini.generateContent(prompt));
+    const score = analysisData?.atsScore;
+    if (!Number.isFinite(score) || score < 0 || score > 100) {
+      return res.status(502).json({ msg: 'The review did not return a valid score. Please try again.' });
     }
 
     const analysis = new ResumeAnalysis({
@@ -61,7 +46,7 @@ exports.analyzeResume = async (req, res) => {
       expiresAt: req.user.expiresAt,
       role,
       company: company || '',
-      atsScore: analysisData.atsScore ?? 50,
+      atsScore: score,
       skillsMatched: analysisData.skillsMatched || [],
       skillsMissing: analysisData.skillsMissing || [],
       feedback: analysisData.feedback || 'No feedback provided.',
@@ -71,7 +56,7 @@ exports.analyzeResume = async (req, res) => {
     await analysis.save();
     res.json(analysis);
   } catch (err) {
-    console.error(err.message);
+    console.error('Resume request failed', err.name);
     res.status(500).json({ msg: 'Failed to analyze resume' });
   }
 };
@@ -81,7 +66,7 @@ exports.getAnalyses = async (req, res) => {
     const analyses = await ResumeAnalysis.find({ user: req.user.id }).sort({ createdAt: -1 });
     res.json(analyses);
   } catch (err) {
-    console.error(err.message);
+    console.error('Resume request failed', err.name);
     res.status(500).json({ msg: 'Server error' });
   }
 };
@@ -95,7 +80,7 @@ exports.deleteAnalysis = async (req, res) => {
     if (!analysis) return res.status(404).json({ msg: 'Analysis not found' });
     res.json({ msg: 'Analysis deleted' });
   } catch (err) {
-    console.error(err.message);
+    console.error('Resume request failed', err.name);
     res.status(500).json({ msg: 'Server error' });
   }
 };

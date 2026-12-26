@@ -252,3 +252,14 @@ test('activity totals exclude demos, test accounts, old records and personal dat
   assert.equal(through-since,30*86400000);
   assert.deepEqual(counts,{accounts:2,activeAccounts:1,problems:2,scans:0,interviews:0});
 });
+
+test('an incomplete review never adds a made-up score to history', async t => {
+  const generate = t.mock.method(ai, 'generateContent');
+  const input = { role: 'SDE', resumeText: 'Sample' };
+  const before = await request('GET', '/resume/history');
+  for (const atsScore of [undefined, -1, 101, '80']) {
+    generate.mock.mockImplementation(async () => JSON.stringify({ atsScore }));
+    await request('POST', '/resume/analyze', input, 502);
+  }
+  assert.deepEqual(await request('GET', '/resume/history'), before);
+});

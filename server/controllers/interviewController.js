@@ -1,11 +1,6 @@
 const { generateContent } = require('../utils/gemini');
 const InterviewSession = require('../models/InterviewSession');
 
-const parseJsonResponse = (raw) => {
-  const cleaned = raw.replace(/```json|```/g, '').trim();
-  return JSON.parse(cleaned);
-};
-
 exports.generateQuestions = async (req, res) => {
   const { company, role, difficulty } = req.body;
 
@@ -23,7 +18,7 @@ exports.generateQuestions = async (req, res) => {
     `;
 
     const raw = await generateContent(prompt);
-    const questions = parseJsonResponse(raw);
+    const questions = JSON.parse(raw);
     res.json({ questions });
   } catch (err) {
     console.error(err.message);
@@ -51,7 +46,7 @@ exports.evaluateAnswer = async (req, res) => {
     `;
 
     const raw = await generateContent(prompt);
-    const evaluation = parseJsonResponse(raw);
+    const evaluation = JSON.parse(raw);
     res.json(evaluation);
   } catch (err) {
     console.error(err.message);

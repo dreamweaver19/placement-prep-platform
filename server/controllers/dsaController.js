@@ -1,6 +1,5 @@
 const Problem = require('../models/Problem');
 
-// Get all problems for logged in user
 exports.getProblems = async (req, res) => {
   try {
     const { status, difficulty, topic } = req.query;
@@ -19,7 +18,6 @@ exports.getProblems = async (req, res) => {
   }
 };
 
-// Add a problem
 exports.addProblem = async (req, res) => {
   try {
     const { title, link, difficulty, topic, status, notes } = req.body;
@@ -38,7 +36,6 @@ exports.addProblem = async (req, res) => {
   }
 };
 
-// Update a problem
 exports.updateProblem = async (req, res) => {
   try {
     const problem = await Problem.findOneAndUpdate(
@@ -57,7 +54,6 @@ exports.updateProblem = async (req, res) => {
   }
 };
 
-// Delete a problem
 exports.deleteProblem = async (req, res) => {
   try {
     const problem = await Problem.findOneAndDelete({
@@ -74,7 +70,6 @@ exports.deleteProblem = async (req, res) => {
   }
 };
 
-// Get stats (for dashboard)
 exports.getStats = async (req, res) => {
   try {
     const problems = await Problem.find({ user: req.user.id }).select('topic status -_id').lean();
@@ -83,7 +78,6 @@ exports.getStats = async (req, res) => {
     const attempted = problems.filter(p => p.status === 'Attempted').length;
     const todo = problems.filter(p => p.status === 'Todo').length;
 
-    // Group by topic
     const byTopic = Object.create(null);
     problems.forEach(p => {
       if (!byTopic[p.topic]) byTopic[p.topic] = { total: 0, solved: 0 };
