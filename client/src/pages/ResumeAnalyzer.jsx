@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { FileText, Sparkles, History, Trash2, CheckCircle2, AlertCircle, ArrowRight, Award } from 'lucide-react';
+import { FileText, Sparkles, History, Trash2, CheckCircle2, AlertCircle, Award } from 'lucide-react';
 import api from '../services/api';
 import { Badge } from '../components/ui/badge';
 import { Button } from '../components/ui/button';
@@ -105,9 +105,9 @@ export default function ResumeAnalyzer() {
   };
 
   const getScoreStrokeColor = (score) => {
-    if (score >= 80) return '#10b981'; // emerald-500
-    if (score >= 60) return '#f59e0b'; // amber-500
-    return '#f43f5e'; // rose-500
+    if (score >= 80) return '#10b981';
+    if (score >= 60) return '#f59e0b';
+    return '#f43f5e';
   };
 
   return (
@@ -115,7 +115,7 @@ export default function ResumeAnalyzer() {
       <section className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <h2 className="text-2xl font-semibold text-slate-950">AI Resume Analyzer</h2>
-          <p className="mt-1 text-sm text-slate-500">Upload your resume details to scan for ATS alignment, missing keywords, and get Google XYZ bullet recommendations.</p>
+          <p className="mt-1 text-sm text-slate-500">Compare your resume with a job description and review suggested edits.</p>
         </div>
       </section>
 
@@ -202,11 +202,10 @@ export default function ResumeAnalyzer() {
             </Card>
           ) : (
             <div className="space-y-6">
-              {/* ATS SCORE & GENERAL OVERVIEW CARD */}
               <Card>
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                   <div>
-                    <CardTitle className="text-xl">ATS Analysis Results</CardTitle>
+                    <CardTitle className="text-xl">How your resume matches the role</CardTitle>
                     <CardDescription>Target: {currentAnalysis.role} {currentAnalysis.company && `at ${currentAnalysis.company}`}</CardDescription>
                   </div>
                   <Button type="button" variant="outline" size="sm" onClick={() => setCurrentAnalysis(null)}>
@@ -215,11 +214,9 @@ export default function ResumeAnalyzer() {
                 </CardHeader>
                 <CardContent className="pt-4">
                   <div className="grid gap-6 md:grid-cols-[1fr_2fr] items-center">
-                    {/* Gauge Circle */}
                     <div className="flex flex-col items-center justify-center p-4 rounded-xl bg-slate-50 border border-slate-100">
                       <div className="relative h-28 w-28">
                         <svg className="h-full w-full" viewBox="0 0 100 100">
-                          {/* Background track */}
                           <circle
                             className="text-slate-200"
                             strokeWidth="8"
@@ -229,7 +226,6 @@ export default function ResumeAnalyzer() {
                             cx="50"
                             cy="50"
                           />
-                          {/* Score track */}
                           <circle
                             strokeWidth="8"
                             strokeDasharray={`${2 * Math.PI * 38}`}
@@ -249,7 +245,7 @@ export default function ResumeAnalyzer() {
                         </svg>
                         <div className="absolute inset-0 flex flex-col items-center justify-center">
                           <span className="text-2xl font-bold text-slate-900">{currentAnalysis.atsScore}</span>
-                          <span className="text-[10px] font-semibold text-slate-500 uppercase">ATS Score</span>
+                          <span className="text-[10px] font-semibold text-slate-500 uppercase">Match score</span>
                         </div>
                       </div>
                       <Badge className="mt-3" variant={currentAnalysis.atsScore >= 80 ? 'success' : currentAnalysis.atsScore >= 60 ? 'warning' : 'danger'}>
@@ -261,7 +257,7 @@ export default function ResumeAnalyzer() {
                       <div className="space-y-1">
                         <h4 className="text-sm font-semibold text-slate-900 flex items-center gap-2">
                           <Award className="h-4 w-4 text-indigo-500" />
-                          AI Match Summary
+                          Feedback
                         </h4>
                         <p className="text-sm leading-6 text-slate-600">{currentAnalysis.feedback}</p>
                       </div>
@@ -270,7 +266,6 @@ export default function ResumeAnalyzer() {
                 </CardContent>
               </Card>
 
-              {/* KEYWORDS HIGHLIGHT CARD */}
               <Card>
                 <CardHeader>
                   <CardTitle className="text-lg">Keywords & Skill Matching</CardTitle>
@@ -311,13 +306,11 @@ export default function ResumeAnalyzer() {
                 </CardContent>
               </Card>
 
-              {/* BULLET POINT OPTIMIZATION CARD */}
               <Card>
                 <CardHeader>
-                  <CardTitle className="text-lg">Google XYZ Rewrite Suggestions</CardTitle>
+                  <CardTitle className="text-lg">Suggested edits</CardTitle>
                   <CardDescription>
-                    Review suggestions that rewrite your resume lines to the standard: 
-                    <span className="font-semibold text-slate-800"> "Accomplished [X] as measured by [Y], by doing [Z]"</span>
+                    Check each edit against your experience. Keep only results you can verify.
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="p-0">
@@ -333,7 +326,7 @@ export default function ResumeAnalyzer() {
                               </div>
                             </div>
                             <div className="space-y-1">
-                              <p className="text-xs font-semibold uppercase tracking-wider text-emerald-500">AI Recommended (XYZ Formula)</p>
+                              <p className="text-xs font-semibold uppercase tracking-wider text-emerald-500">Suggested wording</p>
                               <div className="p-3 rounded-md bg-emerald-50/50 border border-emerald-100/50 text-sm text-slate-800 font-medium">
                                 {rewrite.recommended}
                               </div>
@@ -358,7 +351,6 @@ export default function ResumeAnalyzer() {
           )}
         </div>
 
-        {/* SIDEBAR HISTORY */}
         <div className="space-y-4">
           <Card>
             <CardHeader className="flex flex-row items-center gap-2 pb-3">

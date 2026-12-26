@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef } from 'react';
+import { useEffect, useState } from 'react';
 import { ChevronDown, ChevronUp, FilterX, Plus, ThumbsUp } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useSearchParams } from 'react-router-dom';
@@ -52,29 +52,23 @@ export default function QuestionBank() {
   }, []);
 
   useEffect(() => {
-    fetchQuestions();
-  }, [filters]);
-
-  const sequence = useRef(0);
-  const fetchQuestions = async () => {
-    const request = ++sequence.current;
+    const controller = new AbortController();
+    const params = Object.fromEntries(Object.entries(filters).filter(([, value]) => value));
     setLoading(true);
-    try {
-      const params = {};
-      if (filters.company) params.company = filters.company;
-      if (filters.category) params.category = filters.category;
-      if (filters.role) params.role = filters.role;
-      if (filters.difficulty) params.difficulty = filters.difficulty;
-      const res = await api.get('/questions', { params });
-      if (sequence.current !== request) return;
-      setQuestions(res.data);
-      setError('');
-    } catch (err) {
-      setError(getApiErrorMessage(err, 'Could not load questions'));
-    } finally {
-      if (sequence.current === request) setLoading(false);
-    }
-  };
+    api.get('/questions', { params, signal: controller.signal })
+      .then(({ data }) => {
+        if (controller.signal.aborted) return;
+        setQuestions(data);
+        setError('');
+      })
+      .catch(err => {
+        if (!controller.signal.aborted) setError(getApiErrorMessage(err, 'Could not load questions'));
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false);
+      });
+    return () => controller.abort();
+  }, [filters]);
 
   const fetchCompanies = async () => {
     try {

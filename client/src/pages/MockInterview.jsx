@@ -129,7 +129,6 @@ function InterviewStage({ setup, onComplete }) {
   const [evaluation, setEvaluation] = useState(null);
   const [error, setError] = useState('');
 
-  // Voice States
   const [voiceEnabled, setVoiceEnabled] = useState(true);
   const [isListening, setIsListening] = useState(false);
   const [recognition, setRecognition] = useState(null);
@@ -138,7 +137,6 @@ function InterviewStage({ setup, onComplete }) {
   const isLast = currentIdx === setup.questions.length - 1;
   const progress = Math.round(((currentIdx + 1) / setup.questions.length) * 100);
 
-  // Setup speech recognition
   useEffect(() => {
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (SpeechRecognition) {
@@ -183,7 +181,6 @@ function InterviewStage({ setup, onComplete }) {
     }
   };
 
-  // Speak question when active index or voiceEnabled changes
   useEffect(() => {
     if (voiceEnabled && question) {
       speak(question.question);
@@ -197,7 +194,7 @@ function InterviewStage({ setup, onComplete }) {
 
   const toggleListening = () => {
     if (!recognition) {
-      alert('Speech recognition is not supported in this browser. Please use Chrome or Edge.');
+      setError('This browser does not support speech recognition. Type your answer instead.');
       return;
     }
 
@@ -417,7 +414,7 @@ function ResultsStage({ setup, answers, onRestart, onSaved }) {
     };
 
     save();
-  }, []);
+  }, [answers, onSaved, setup]);
 
   return (
     <div className="mx-auto max-w-3xl space-y-4">
