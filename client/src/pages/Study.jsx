@@ -112,7 +112,7 @@ export default function Study() {
               {[30, 60, 90, 120].map(n => <option value={n} key={n}>{n} minutes</option>)}
             </Select>
           </div>
-          <Button onClick={generate} disabled={!!busy} className="bg-indigo-700 hover:bg-indigo-800 sm:col-span-3 lg:col-span-1">
+          <Button onClick={generate} disabled={!!busy} className="sm:col-span-3 lg:col-span-1">
             <Sparkles className="h-4 w-4" />{busy === 'generate' ? 'Planning your week…' : plan ? 'Regenerate roadmap' : 'Generate roadmap'}
           </Button>
         </div>

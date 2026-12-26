@@ -2,7 +2,7 @@ import React from 'react';
 import { cn } from '../../lib/utils';
 
 const variants = {
-  default: 'border-transparent bg-slate-900 text-white',
+  default: 'border-transparent bg-brand text-white',
   secondary: 'border-transparent bg-slate-100 text-slate-700',
   success: 'border-emerald-200 bg-emerald-50 text-emerald-700',
   warning: 'border-amber-200 bg-amber-50 text-amber-700',

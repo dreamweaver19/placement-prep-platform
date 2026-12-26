@@ -2,6 +2,10 @@
 
 [Open the live demo](https://dreamweaver19-placement-prep.onrender.com/) | [Deployment branch](https://github.com/dreamweaver19/placement-prep-platform/tree/deploy/render-free)
 
+## Appearance
+
+Use the moon or sun in the header to switch themes anywhere in the app. The first visit uses the device preference. A manual choice is saved in this browser, including across sign-outs.
+
 ## Try the demo
 
 1. Click **Try live demo** for a private, one-hour workspace with sample data, or register with a password of at least eight characters. The free service can take a minute to wake up.

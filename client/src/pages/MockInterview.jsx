@@ -53,7 +53,7 @@ function SetupStage({ sessions, onStart }) {
     <div className="grid gap-4 lg:grid-cols-[1.2fr_0.8fr]">
       <Card>
         <CardHeader>
-          <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-lg bg-slate-950 text-white">
+          <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-lg bg-brand text-white">
             <Bot className="h-5 w-5" />
           </div>
           <CardTitle>AI Mock Interview</CardTitle>
@@ -286,7 +286,7 @@ function InterviewStage({ setup, onComplete }) {
           </div>
         </div>
         <div className="h-2 overflow-hidden rounded-full bg-slate-200">
-          <div className="h-full rounded-full bg-slate-950 transition-all" style={{ width: `${progress}%` }} />
+          <div className="h-full rounded-full bg-brand transition-all" style={{ width: `${progress}%` }} />
         </div>
       </div>
 

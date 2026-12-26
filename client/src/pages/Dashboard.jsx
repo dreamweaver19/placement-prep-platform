@@ -168,20 +168,20 @@ export default function Dashboard() {
         <svg className="mx-auto h-auto w-full max-w-[320px]" width={chartWidth} height={chartHeight} viewBox={`0 0 ${chartWidth} ${chartHeight}`}>
           <defs>
             <linearGradient id="chartGradient" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#6366f1" stopOpacity="0.3" />
-              <stop offset="100%" stopColor="#6366f1" stopOpacity="0.0" />
+              <stop offset="0%" stopColor="var(--chart)" stopOpacity="0.3" />
+              <stop offset="100%" stopColor="var(--chart)" stopOpacity="0.0" />
             </linearGradient>
           </defs>
 
           {/* Grid lines */}
-          <line x1={paddingX} y1={paddingY} x2={chartWidth - paddingX} y2={paddingY} stroke="#f1f5f9" strokeWidth="1" />
-          <line x1={paddingX} y1={(chartHeight) / 2} x2={chartWidth - paddingX} y2={(chartHeight) / 2} stroke="#f1f5f9" strokeWidth="1" />
-          <line x1={paddingX} y1={chartHeight - paddingY} x2={chartWidth - paddingX} y2={chartHeight - paddingY} stroke="#e2e8f0" strokeWidth="1" />
+          <line x1={paddingX} y1={paddingY} x2={chartWidth - paddingX} y2={paddingY} stroke="var(--color-slate-100)" strokeWidth="1" />
+          <line x1={paddingX} y1={(chartHeight) / 2} x2={chartWidth - paddingX} y2={(chartHeight) / 2} stroke="var(--color-slate-100)" strokeWidth="1" />
+          <line x1={paddingX} y1={chartHeight - paddingY} x2={chartWidth - paddingX} y2={chartHeight - paddingY} stroke="var(--color-slate-200)" strokeWidth="1" />
 
           {/* Y Axis Labels */}
-          <text x={paddingX - 8} y={paddingY + 4} fill="#94a3b8" fontSize="9" textAnchor="end">10</text>
-          <text x={paddingX - 8} y={(chartHeight) / 2 + 3} fill="#94a3b8" fontSize="9" textAnchor="end">5</text>
-          <text x={paddingX - 8} y={chartHeight - paddingY + 3} fill="#94a3b8" fontSize="9" textAnchor="end">0</text>
+          <text x={paddingX - 8} y={paddingY + 4} fill="var(--color-slate-500)" fontSize="9" textAnchor="end">10</text>
+          <text x={paddingX - 8} y={(chartHeight) / 2 + 3} fill="var(--color-slate-500)" fontSize="9" textAnchor="end">5</text>
+          <text x={paddingX - 8} y={chartHeight - paddingY + 3} fill="var(--color-slate-500)" fontSize="9" textAnchor="end">0</text>
 
           {/* Area under the line */}
           {points.length > 0 && (
@@ -190,13 +190,13 @@ export default function Dashboard() {
 
           {/* Line Path */}
           {points.length > 0 && (
-            <path d={pathD} fill="none" stroke="#6366f1" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+            <path d={pathD} fill="none" stroke="var(--chart)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
           )}
 
           {/* Points */}
           {points.map((pt, idx) => (
             <g key={idx} className="group cursor-pointer">
-              <circle cx={pt.x} cy={pt.y} r="4" fill="#ffffff" stroke="#6366f1" strokeWidth="2" />
+              <circle cx={pt.x} cy={pt.y} r="4" fill="var(--color-white)" stroke="var(--chart)" strokeWidth="2" />
               <circle cx={pt.x} cy={pt.y} r="7" fill="transparent" className="hover:fill-indigo-500/10" />
               {/* Tooltip on hover */}
               <title>{`${pt.company}: ${pt.score}/10 on ${pt.date}`}</title>
@@ -205,7 +205,7 @@ export default function Dashboard() {
 
           {/* X Axis Labels */}
           {points.map((pt, idx) => (
-            <text key={idx} x={pt.x} y={chartHeight - 8} fill="#94a3b8" fontSize="8" textAnchor="middle">
+            <text key={idx} x={pt.x} y={chartHeight - 8} fill="var(--color-slate-500)" fontSize="8" textAnchor="middle">
               {pt.date}
             </text>
           ))}
@@ -226,7 +226,7 @@ export default function Dashboard() {
     <div className="space-y-6">
       {partial && <p role="alert" className="text-amber-800">Some activity could not be loaded. <button className="underline" onClick={() => window.location.reload()}>Retry</button></p>}
       <section className="grid grid-cols-1 gap-4 lg:grid-cols-[1.5fr_1fr]">
-        <Card>
+        <Card className="welcome">
           <CardHeader>
             <CardDescription>Welcome back</CardDescription>
             <CardTitle className="text-2xl">Hi, {user?.name || 'student'}</CardTitle>

@@ -130,7 +130,7 @@ export default function ResumeAnalyzer() {
           {!currentAnalysis ? (
             <Card>
               <CardHeader>
-                <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-lg bg-slate-950 text-white">
+                <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-lg bg-brand text-white">
                   <FileText className="h-5 w-5" />
                 </div>
                 <CardTitle>New Resume Scan</CardTitle>

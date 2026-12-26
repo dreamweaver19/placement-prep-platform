@@ -1,3 +1,4 @@
+import { Brand, ThemeToggle } from './Brand';
 import React from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { CalendarDays, BookOpenCheck, Bot, LayoutDashboard, LibraryBig, LogOut, UserRound, FileText } from 'lucide-react';
@@ -25,18 +26,16 @@ export default function AppShell({ children }) {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-950">
+    <div className="workspace min-h-screen text-slate-950">
       <header className="sticky top-0 z-10 border-b border-slate-200 bg-white/95 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-normal text-slate-500">Placement Prep</p>
-            <h1 className="text-lg font-semibold text-slate-950">Career Command Center</h1>
-          </div>
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-1 px-3 py-3 sm:px-4">
+          <Brand />
           <div className="flex items-center gap-2">
-            <div className="hidden text-right sm:block">
-              <p className="text-sm font-medium text-slate-900">{user?.name || 'Student'}</p>
-              <p className="text-xs text-slate-500">{user?.demo ? 'Demo account' : user?.email}</p>
+            <div className="hidden max-w-64 truncate text-right sm:block">
+              <p className="truncate text-sm font-medium text-slate-900">{user?.name || 'Student'}</p>
+              <p className="truncate text-xs text-slate-500">{user?.demo ? 'Demo account' : user?.email}</p>
             </div>
+            <ThemeToggle />
             <Button type="button" variant="outline" size="sm" onClick={handleLogout}>
               <LogOut className="h-4 w-4" />
               {user?.demo ? 'Exit demo' : 'Logout'}
@@ -50,8 +49,8 @@ export default function AppShell({ children }) {
               to={to}
               className={({ isActive }) =>
                 cn(
-                  'inline-flex h-9 shrink-0 items-center gap-2 rounded-md px-3 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-950',
-                  isActive && 'bg-slate-950 text-white hover:bg-slate-950 hover:text-white'
+                  'inline-flex h-9 shrink-0 items-center gap-2 rounded-full px-3 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-950',
+                  isActive && 'bg-indigo-50 text-indigo-800 hover:bg-indigo-50 hover:text-indigo-800'
                 )
               }
             >

@@ -1,6 +1,7 @@
+import { AuthLayout } from '../components/Brand';
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, LockKeyhole } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { Button } from '../components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';
@@ -43,21 +44,8 @@ export default function Login() {
   };
 
   return (
-    <div className="grid min-h-screen bg-slate-50 px-4 py-8 lg:grid-cols-[1fr_440px]">
-      <section className="hidden items-center justify-center px-8 lg:flex">
-        <div className="max-w-xl">
-          <div className="mb-6 inline-flex h-12 w-12 items-center justify-center rounded-lg bg-slate-950 text-white shadow-sm">
-            <LockKeyhole className="h-6 w-6" />
-          </div>
-          <h1 className="text-4xl font-semibold tracking-normal text-slate-950">Placement Prep</h1>
-          <p className="mt-4 text-base leading-7 text-slate-600">
-            Track your DSA practice, keep your profile ready, and manage interview preparation from one focused workspace.
-          </p>
-        </div>
-      </section>
-
-      <section className="flex items-center justify-center">
-        <Card className="w-full max-w-md">
+    <AuthLayout>
+      <Card className="w-full max-w-lg">
           <CardHeader>
             <CardTitle>Sign in</CardTitle>
             <CardDescription>Enter your account details to continue.</CardDescription>
@@ -106,7 +94,6 @@ export default function Login() {
             </form>
           </CardContent>
         </Card>
-      </section>
-    </div>
+    </AuthLayout>
   );
 }

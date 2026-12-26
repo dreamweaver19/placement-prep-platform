@@ -8,12 +8,123 @@
   body {
     margin: 0;
     min-width: 320px;
-    color: #020617;
-    background: #f8fafc;
+    color: var(--color-slate-950);
+    background: var(--color-slate-50);
     font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   }
 
   a {
     color: inherit;
   }
+}
+
+@theme {
+  --color-brand: #4f46ce;
+  --color-brand-hover: #4035b3;
+  --color-danger: #ba203b;
+  --color-danger-hover: #9b1830;
+}
+
+:root {
+  color-scheme: light;
+  --color-slate-50: #f5f6fc;
+  --color-slate-400: #62718a;
+  --color-slate-500: #566580;
+  --chart: #574bda;
+  --glow: #e5e5ff;
+  --mint: #dcf5ef;
+  --shadow: 0 4px 18px #25317509;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-white: #171f32;
+  --color-slate-50: #0d1322;
+  --color-slate-100: #243048;
+  --color-slate-200: #35435e;
+  --color-slate-300: #516580;
+  --color-slate-400: #98aac5;
+  --color-slate-500: #a9bad3;
+  --color-slate-600: #becce1;
+  --color-slate-700: #cbd7eb;
+  --color-slate-800: #dae4f7;
+  --color-slate-900: #e9effc;
+  --color-slate-950: #f5f7ff;
+  --chart: #a99fff;
+  --glow: #282552;
+  --mint: #113237;
+  --shadow: 0 5px 18px #02061724;
+  --color-indigo-50: #292951;
+  --color-indigo-100: #383972;
+  --color-indigo-200: #454888;
+  --color-indigo-500: #a4a9ff;
+  --color-indigo-600: #b5baff;
+  --color-indigo-700: #c6caff;
+  --color-indigo-800: #d4d8ff;
+  --color-indigo-900: #e0e3ff;
+  --color-indigo-950: #eaeaff;
+  --color-emerald-50: #103832;
+  --color-emerald-100: #194840;
+  --color-emerald-200: #246454;
+  --color-emerald-500: #59dec0;
+  --color-emerald-600: #67e8c4;
+  --color-emerald-700: #86f1cf;
+  --color-amber-50: #3b2c18;
+  --color-amber-100: #493420;
+  --color-amber-200: #684d26;
+  --color-amber-500: #fbbf55;
+  --color-amber-600: #ffcb70;
+  --color-amber-700: #ffd390;
+  --color-amber-800: #ffe2aa;
+  --color-blue-50: #142e52;
+  --color-blue-100: #1d3961;
+  --color-blue-200: #295187;
+  --color-blue-500: #80bfff;
+  --color-blue-600: #9dcbff;
+  --color-blue-700: #b9dbff;
+  --color-rose-50: #401e32;
+  --color-rose-100: #522538;
+  --color-rose-200: #773348;
+  --color-rose-500: #ff849f;
+  --color-rose-600: #fda4af;
+  --color-red-50: #401d2a;
+  --color-red-100: #572434;
+  --color-red-200: #793145;
+  --color-red-500: #ff879c;
+  --color-red-600: #ffa3ad;
+  --color-red-700: #ffb9bd;
+
+  --color-indigo-400: #929afa;
+}
+
+.text-white { color: #fff; }
+button:enabled, select, input[type=checkbox] { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--chart); outline-offset: 3px; }
+.panel { box-shadow: var(--shadow); min-width: 0; overflow-wrap: anywhere; }
+.panel h3 { letter-spacing: -0.025em; line-height: 1.25; }
+.auth-page {
+  background: radial-gradient(ellipse at top left, var(--glow), transparent 60%),
+              radial-gradient(ellipse at bottom right, var(--mint), transparent 50%);
+}
+.intro span, .intro svg { color: var(--chart); }
+.auth-page .panel { box-shadow: 0 20px 60px #17165612; }
+.auth-page .panel h3 { font-size: 1.65rem; }
+.auth-page form button { min-height: 44px; }
+.auth-page form a { color: var(--chart); font-weight: 600; }
+.workspace { background: linear-gradient(var(--glow), transparent 28rem); }
+.workspace nav { scrollbar-width: thin; }
+.workspace nav a:focus-visible { outline-offset: -3px; }
+.welcome {
+  background: radial-gradient(ellipse at top right, var(--mint), transparent 65%), var(--color-white);
+}
+.welcome h3 { font-size: clamp(1.6rem, 3vw, 2.25rem); }
+@media (max-width: 639px) {
+  .panel > .p-6 { padding-inline: 1rem; }
+  .workspace header button { min-height: 40px; }
+  .workspace nav a { min-height: 40px; }
+  .workspace header button svg.lucide-log-out { display: none; }
+  .workspace header > div > div:last-child { gap: 0.25rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0s !important; animation-duration: 0s !important; }
 }

@@ -36,7 +36,7 @@ function PublicRoute({ children }) {
 export default function App() {
   return (
     <AuthProvider>
-      <Toaster position="top-right" />
+      <Toaster position="top-right" toastOptions={{ style: { background: 'var(--color-white)', color: 'var(--color-slate-950)' } }} />
       <BrowserRouter>
         <Routes>
           <Route path="/login" element={<PublicRoute><Login /></PublicRoute>} />

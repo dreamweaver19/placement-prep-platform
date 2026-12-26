@@ -1,3 +1,4 @@
+import { AuthLayout } from '../components/Brand';
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { UserPlus } from 'lucide-react';
@@ -34,10 +35,10 @@ export default function Register() {
   const set = (key) => (e) => setForm({ ...form, [key]: e.target.value });
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-8">
+    <AuthLayout>
       <Card className="w-full max-w-2xl">
         <CardHeader>
-          <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-lg bg-slate-950 text-white">
+          <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-lg bg-brand text-white">
             <UserPlus className="h-5 w-5" />
           </div>
           <CardTitle>Create account</CardTitle>
@@ -93,6 +94,6 @@ export default function Register() {
           </form>
         </CardContent>
       </Card>
-    </div>
+    </AuthLayout>
   );
 }
