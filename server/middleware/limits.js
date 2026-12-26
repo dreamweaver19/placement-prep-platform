@@ -18,3 +18,5 @@ function limit(count, keyGenerator) {
 exports.ai = [limit(12, req => req.user.id), limit(30), limit(100, () => 'service')];
 exports.demo = limit(8);
 exports.sync = limit(15);
+exports.signup = limit(10);
+exports.signin = limit(30);

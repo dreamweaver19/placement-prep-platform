@@ -17,4 +17,6 @@ const ResumeAnalysisSchema = new mongoose.Schema({
   createdAt: { type: Date, default: Date.now }
 });
 
+ResumeAnalysisSchema.index({ user: 1, createdAt: -1 });
+
 module.exports = mongoose.model('ResumeAnalysis', ResumeAnalysisSchema);

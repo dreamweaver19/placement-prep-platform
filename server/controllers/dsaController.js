@@ -9,7 +9,7 @@ exports.getProblems = async (req, res) => {
     if (difficulty) filter.difficulty = difficulty;
     if (topic) filter.topic = topic;
 
-    const problems = await Problem.find(filter).sort({ createdAt: -1 });
+    const problems = await Problem.find(filter).sort({ createdAt: -1 }).lean();
     res.json(problems);
   } catch (err) {
     if (err.name === 'ValidationError' || err.name === 'CastError') {
@@ -77,7 +77,7 @@ exports.deleteProblem = async (req, res) => {
 // Get stats (for dashboard)
 exports.getStats = async (req, res) => {
   try {
-    const problems = await Problem.find({ user: req.user.id });
+    const problems = await Problem.find({ user: req.user.id }).select('topic status -_id').lean();
     const total = problems.length;
     const solved = problems.filter(p => p.status === 'Solved').length;
     const attempted = problems.filter(p => p.status === 'Attempted').length;

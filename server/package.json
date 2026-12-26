@@ -5,6 +5,8 @@
   "scripts": {
     "test": "node --test",
     "start": "node server.js",
+    "benchmark": "node scripts/benchmark.js",
+    "usage": "node scripts/usage.js",
     "dev": "nodemon server.js"
   },
   "keywords": [],

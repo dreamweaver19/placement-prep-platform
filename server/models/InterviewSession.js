@@ -21,4 +21,6 @@ const InterviewSessionSchema = new mongoose.Schema({
   completedAt: { type: Date, default: Date.now }
 });
 
+InterviewSessionSchema.index({ user: 1, completedAt: -1 });
+
 module.exports = mongoose.model('InterviewSession', InterviewSessionSchema);

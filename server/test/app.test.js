@@ -222,3 +222,33 @@ test('personalized roadmaps use progress and survive failed regeneration', async
     assert.equal(await request('GET', '/leetcode'), null);
   } finally { token = previous; }
 });
+
+test('private API responses use browser protections and disable caching', async () => {
+  const response = await fetch(url+'/auth/profile', {headers:{Authorization:'Bearer '+token}});
+  assert.equal(response.status,200);
+  assert.equal(response.headers.get('cache-control'),'no-store');
+  assert.equal(response.headers.get('x-content-type-options'),'nosniff');
+  assert.equal(response.headers.get('x-frame-options'),'DENY');
+  assert.match(response.headers.get('content-security-policy'), /default-src 'self'/);
+  assert.equal(response.headers.get('x-powered-by'),null);
+  const bad = await fetch(url+'/auth/login', {method:'POST',headers:{'Content-Type':'application/json'},body:'{'});
+  assert.equal(bad.status,400);
+  assert.deepEqual(await bad.json(),{msg:'Invalid request.'});
+});
+
+test('activity totals exclude demos, test accounts, old records and personal data', async () => {
+  const User = require('../models/User');
+  const Problem = require('../models/Problem');
+  const usage = require('../scripts/usage');
+  const owners = await User.create([
+    {name:'A',email:'a@example.org',password:'!'},
+    {name:'B',email:'b@example.org',password:'!'},
+    {name:'C',email:'c@example.org',password:'!',expiresAt:new Date(Date.now()+60000)},
+  ]);
+  const row = { title:'Practice',topic:'Array',difficulty:'Easy' };
+  await Problem.create(owners.map((owner,i)=>({...row,user:owner._id,createdAt:i===1?new Date(0):new Date()})));
+  await Problem.create({...row,user:owners[0]._id});
+  const {since,through,...counts} = await usage();
+  assert.equal(through-since,30*86400000);
+  assert.deepEqual(counts,{accounts:2,activeAccounts:1,problems:2,scans:0,interviews:0});
+});
