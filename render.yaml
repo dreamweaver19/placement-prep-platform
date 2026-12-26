@@ -4,7 +4,7 @@ services:
     runtime: node
     plan: free
     autoDeployTrigger: checksPass
-    branch: deploy/render-free
+    branch: main
     buildCommand: npm ci --prefix client --include=dev && npm run build --prefix client && npm ci --prefix server --omit=dev
     startCommand: node server/server.js
     healthCheckPath: /healthz

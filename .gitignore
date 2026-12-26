@@ -1,4 +1,7 @@
 node_modules/
+*.log
+.env.*
+!.env.example
 .env
 .DS_Store
 dist/
